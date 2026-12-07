@@ -18,7 +18,7 @@ main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-c
 </head>
 <body data-state="ready">
 <main>
-<header><h1>BEEP TIMER</h1><small>V1.9</small></header>
+<header><h1>BEEP TIMER</h1><small>V1.10</small></header>
 <section class="display" aria-label="Countdown">
 <div id="status" role="status">READY</div>
 <div id="clock" role="timer" aria-live="off">01:30</div>
@@ -42,12 +42,28 @@ main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-c
 const $=id=>document.getElementById(id);
 const presets=[30,60,90,120];
 const clampDuration=n=>Math.max(1,Math.min(86400,Math.round(n)));
-function loadSettings(){try{const v=JSON.parse(localStorage.getItem('beepTimer.v1'));if(v&&Number.isFinite(v.duration)&&v.duration>=1&&v.duration<=86400)return {duration:clampDuration(v.duration),custom:!!v.custom};}catch{}return {duration:90,custom:false};}
-let {duration,custom}=loadSettings();
+// Keep the selected preset and the last custom duration independently.
+const SETTINGS_KEY='beepTimer.v1';
+const validDuration=n=>Number.isFinite(n)&&n>=1&&n<=86400;
+function loadSettings(){
+ try{
+  const v=JSON.parse(localStorage.getItem(SETTINGS_KEY));
+  if(v&&typeof v==='object'){
+   // Migrate settings saved by earlier versions, without changing the storage key.
+   const legacyDuration=validDuration(v.duration)?clampDuration(v.duration):90;
+   const legacyCustom=v.custom===true||!presets.includes(legacyDuration);
+   const customSeconds=validDuration(v.customSeconds)?clampDuration(v.customSeconds):(legacyCustom?legacyDuration:90);
+   const preset=v.preset==='custom'||presets.includes(v.preset)?v.preset:(legacyCustom?'custom':legacyDuration);
+   return {duration:preset==='custom'?customSeconds:preset,custom:preset==='custom',customSeconds};
+  }
+ }catch{}
+ return {duration:90,custom:false,customSeconds:90};
+}
+let {duration,custom,customSeconds}=loadSettings();
 let remaining=duration,state='ready',deadline=0,ticker=null,audio=null,stream=null,source=null,analyser=null,micSink=null,monitor=null,wakeLock=null,wakePending=false,requestId=0;
 let activeTones=new Set(),lastDisplayed=remaining,playbackTimers=new Set(),resumePending=null,autoResetTimer=null;
 const AUTO_RESET_MS=2000;
-const save=()=>{try{localStorage.setItem('beepTimer.v1',JSON.stringify({duration,custom}));}catch{}};
+const save=()=>{try{localStorage.setItem(SETTINGS_KEY,JSON.stringify({preset:custom?'custom':duration,customSeconds,duration,custom}));}catch{}};
 const busy=()=>state==='arming'||state==='starting';
 const needsWake=()=>['arming','armed','starting','running','finished'].includes(state)&&!document.hidden;
 function formatTime(n){const h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;const pad=x=>String(x).padStart(2,'0');return h?`${h}:${pad(m)}:${pad(s)}`:`${pad(m)}:${pad(s)}`;}
@@ -226,16 +242,18 @@ async function arm(){
   },30);
  }catch(e){if(acquired)acquired.getTracks().forEach(t=>t.stop());if(token!==requestId)return;cancel();setError(e.name==='NotAllowedError'?'Microphone permission denied. Allow access in Safari settings and press ARM again.':(e.message||'Unable to access the microphone.'));}
 }
-function applyDuration(value,isCustom){if(state==='running'||busy()||!Number.isFinite(value)||value<1)return;duration=clampDuration(value);custom=isCustom;remaining=duration;if(state==='finished'||state==='stopped'){clearAutoReset();releaseWake();state='ready';}$('customTime').value=duration;save();setError();render();}
+function applyDuration(value,isCustom,syncInput=true){if(state==='running'||busy()||!Number.isFinite(value)||value<1)return;duration=clampDuration(value);custom=isCustom;if(custom)customSeconds=duration;remaining=duration;if(state==='finished'||state==='stopped'){clearAutoReset();releaseWake();state='ready';}if(syncInput)$('customTime').value=customSeconds;save();setError();render();}
 document.querySelectorAll('[data-duration]').forEach(b=>b.onclick=()=>applyDuration(Number(b.dataset.duration),false));
-$('custom').onclick=()=>{if(state==='running'||busy())return;custom=true;$('customTime').value=duration;save();render();$('customTime').focus();$('customTime').select();};
-$('customTime').addEventListener('change',()=>{const n=Number($('customTime').value);if(!Number.isFinite(n)||n<1){$('customTime').value=duration;return;}applyDuration(n,true);});
+$('custom').onclick=()=>{if(state==='running'||busy())return;applyDuration(customSeconds,true);$('customTime').focus();$('customTime').select();};
+// Save valid input immediately, including when the app is closed without blurring the field.
+$('customTime').addEventListener('input',()=>{const n=Number($('customTime').value);if(custom&&validDuration(n)&&Number.isInteger(n))applyDuration(n,true,false);});
+$('customTime').addEventListener('change',()=>{if(!custom||state==='running'||busy())return;const n=Number($('customTime').value);if(!Number.isFinite(n)||n<1){$('customTime').value=customSeconds;return;}applyDuration(n,true);});
 $('arm').onclick=arm;$('start').onclick=manualStart;$('testSound').onclick=testSound;
 $('stop').onclick=()=>{if(state==='running'){remaining=Math.max(0,Math.ceil((deadline-performance.now())/1000));cancel(remaining===0?'finished':'stopped',false);if(state==='finished')scheduleAutoReset();}else cancel();setError();};
 $('reset').onclick=()=>{cancel();setError();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='armed'||state==='arming'){cancel();setError('Listening stopped because the app went into the background. Press ARM again.');}releaseWake();}else{if(state==='running'){recoverPlayback();tick();}keepAwake();}});
 window.addEventListener('pagehide',()=>{cancel();});
-$('customTime').value=duration;render();
+$('customTime').value=customSeconds;save();render();
 </script>
 </body>
 </html>
