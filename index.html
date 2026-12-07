@@ -10,12 +10,12 @@
 <style>
 :root{color-scheme:dark; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:#101114;color:#f5f5f5;font-synthesis:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding: max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
-main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}h1{font-size:15px;letter-spacing:.22em;margin:0}small,.muted{color:#999da6}header small{font-size:11px;letter-spacing:.1em}.display{padding:22px 0 28px;text-align:center}#status{font-size:13px;font-weight:700;letter-spacing:.15em;color:#a9adb7;display:flex;justify-content:center;align-items:center;gap:8px}#status:before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor}body[data-state=armed] #status{color:#ffbd55}body[data-state=running] #status{color:#5fd18e}body[data-state=finished] #status{color:#ff6969}#clock{font-size:clamp(58px,22vw,116px);line-height:1.15;letter-spacing:-.065em;font-weight:750;font-variant-numeric:tabular-nums;margin:14px 0 20px;white-space:nowrap}#clock.warning{color:#ff6767}progress{width:100%;height:5px;appearance:none;-webkit-appearance:none;border:0;display:block;background:#2c2e35;border-radius:12px;overflow:hidden}progress::-webkit-progress-bar{background:#2c2e35;border-radius:12px}progress::-webkit-progress-value{background:#b9beca;border-radius:12px}progress::-moz-progress-bar{background:#b9beca}body[data-state=running] progress::-webkit-progress-value{background:#5fd18e}.label{display:block;font-size:11px;letter-spacing:.14em;font-weight:700;color:#a9adb7;margin:0 0 9px}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}button,input{font:inherit;color:inherit;border:1px solid #343740;border-radius:12px;background:#22242a;min-height:54px}button{cursor:pointer;touch-action:manipulation;font-size:14px;font-weight:700;padding:10px 4px}button:active:not(:disabled){transform:scale(.98)}button:disabled{opacity:.35;cursor:default}button.selected{border-color:#c3c7d2;background:#363943}button:focus-visible,input:focus-visible{outline:2px solid #aabfff;outline-offset:3px}#customRow{margin-top:10px;display:flex;align-items:center;gap:12px}#customRow[hidden]{display:none}#customTime{width:100%;padding:10px 14px;min-width:0;font-size:18px}#arm{width:100%;margin-top:18px;min-height:64px;border-color:#a76a22;background:#5a3a18;color:#ffe0aa;letter-spacing:.12em}body[data-state=armed] #arm{background:#f6b64d;color:#241707;border-color:#f6b64d}.controls{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:10px}.controls button{min-height:60px}#start{background:#1d6240;border-color:#327f54;color:#e0ffeb}#stop{background:#57282c;border-color:#823e45;color:#ffe2e2}.info{min-height:46px;margin:14px 0 0;text-align:center;color:#a9adb7;font-size:13px;line-height:1.5}#error{color:#ff9c9c;overflow-wrap:anywhere}#mic{font-size:12px;margin:0 0 14px;min-height:18px;color:#999da6}footer{text-align:center;font-size:11px;color:#777c86;margin-top:12px}button,input{user-select:none}input{user-select:auto}
+main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}h1{font-size:15px;letter-spacing:.22em;margin:0}small,.muted{color:#999da6}header small{font-size:11px;letter-spacing:.1em}.display{padding:22px 0 28px;text-align:center}#status{font-size:13px;font-weight:700;letter-spacing:.15em;color:#a9adb7;display:flex;justify-content:center;align-items:center;gap:8px}#status:before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor}body[data-state=armed] #status{color:#ffbd55}body[data-state=running] #status{color:#5fd18e}body[data-state=finished] #status{color:#ff6969}#clock{font-size:clamp(58px,22vw,116px);line-height:1.15;letter-spacing:-.065em;font-weight:750;font-variant-numeric:tabular-nums;margin:14px 0 20px;white-space:nowrap}#clock.warning{color:#ff6767}progress{width:100%;height:5px;appearance:none;-webkit-appearance:none;border:0;display:block;background:#2c2e35;border-radius:12px;overflow:hidden}progress::-webkit-progress-bar{background:#2c2e35;border-radius:12px}progress::-webkit-progress-value{background:#b9beca;border-radius:12px}progress::-moz-progress-bar{background:#b9beca}body[data-state=running] progress::-webkit-progress-value{background:#5fd18e}.label{display:block;font-size:11px;letter-spacing:.14em;font-weight:700;color:#a9adb7;margin:0 0 9px}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}button,input{font:inherit;color:inherit;border:1px solid #343740;border-radius:12px;background:#22242a;min-height:54px}button{cursor:pointer;touch-action:manipulation;font-size:14px;font-weight:700;padding:10px 4px}button:active:not(:disabled){transform:scale(.98)}button:disabled{opacity:.35;cursor:default}button.selected{border-color:#c3c7d2;background:#363943}button:focus-visible,input:focus-visible{outline:2px solid #aabfff;outline-offset:3px}#customRow{margin-top:10px;display:flex;align-items:center;gap:12px}#customRow[hidden]{display:none}#customTime{width:100%;padding:10px 14px;min-width:0;font-size:18px}#arm{width:100%;margin-top:18px;min-height:64px;border-color:#a76a22;background:#5a3a18;color:#ffe0aa;letter-spacing:.12em}body[data-state=armed] #arm{background:#f6b64d;color:#241707;border-color:#f6b64d}.controls{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:10px}.controls button{min-height:60px}#start{background:#1d6240;border-color:#327f54;color:#e0ffeb}#stop{background:#57282c;border-color:#823e45;color:#ffe2e2}.info{min-height:46px;margin:14px 0 0;text-align:center;color:#a9adb7;font-size:13px;line-height:1.5}#error{color:#ff9c9c;overflow-wrap:anywhere}#mic{font-size:12px;margin:0 0 14px;min-height:18px;color:#999da6}.frequency-link{display:block;text-align:center;color:#aabfff;font-size:13px;font-weight:600;margin-top:16px;padding:10px;border:1px solid #343740;border-radius:12px;text-decoration:none}footer{text-align:center;font-size:11px;color:#777c86;margin-top:12px}button,input{user-select:none}input{user-select:auto}
 </style>
 </head>
 <body data-state="ready">
 <main>
-<header><h1>BEEP TIMER</h1><small>V1.5</small></header>
+<header><h1>BEEP TIMER</h1><small>V1.6</small></header>
 <section class="display" aria-label="Countdown">
 <div id="status" role="status">READY</div>
 <div id="clock" role="timer" aria-live="off">01:30</div>
@@ -32,6 +32,7 @@ main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-c
 <div id="mic" aria-live="off" style="text-align:center">MIC OFF</div>
 <button type="button" id="testSound" style="width:100%;min-height:44px;margin-top:4px">TEST SOUND</button>
 <div id="audioStatus" style="text-align:center;color:#999da6;font-size:12px;margin-top:8px" aria-live="off">AUDIO NOT INITIALIZED</div>
+<a class="frequency-link" href="frequency.html">FREQUENCY ANALYZER →</a>
 <footer>Local audio processing · No recordings or uploads</footer>
 </main>
 <script>
@@ -42,10 +43,11 @@ const clampDuration=n=>Math.max(1,Math.min(86400,Math.round(n)));
 function loadSettings(){try{const v=JSON.parse(localStorage.getItem('beepTimer.v1'));if(v&&Number.isFinite(v.duration)&&v.duration>=1&&v.duration<=86400)return {duration:clampDuration(v.duration),custom:!!v.custom};}catch{}return {duration:90,custom:false};}
 let {duration,custom}=loadSettings();
 let remaining=duration,state='ready',deadline=0,ticker=null,audio=null,stream=null,source=null,analyser=null,micSink=null,monitor=null,wakeLock=null,wakePending=false,requestId=0;
-let activeTones=new Set(),lastDisplayed=remaining,playbackTimers=new Set(),resumePending=null;
+let activeTones=new Set(),lastDisplayed=remaining,playbackTimers=new Set(),resumePending=null,autoResetTimer=null;
+const AUTO_RESET_MS=2000;
 const save=()=>{try{localStorage.setItem('beepTimer.v1',JSON.stringify({duration,custom}));}catch{}};
 const busy=()=>state==='arming'||state==='starting';
-const needsWake=()=>['arming','armed','starting','running'].includes(state)&&!document.hidden;
+const needsWake=()=>['arming','armed','starting','running','finished'].includes(state)&&!document.hidden;
 function formatTime(n){const h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;const pad=x=>String(x).padStart(2,'0');return h?`${h}:${pad(m)}:${pad(s)}`:`${pad(m)}:${pad(s)}`;}
 function setError(msg=''){$('error').textContent=msg;}
 function render(){
@@ -53,7 +55,7 @@ function render(){
  $('progress').max=duration;$('progress').value=remaining;
  const names={ready:'READY',arming:'REQUESTING MICROPHONE',armed:'ARMED · LISTENING',starting:'STARTING',running:'RUNNING',stopped:'STOPPED',finished:'TIME UP'};
  $('status').textContent=names[state];
- const hints={ready:'Choose a duration and press ARM to listen, or START for manual timing.',arming:'Allow microphone access when prompted.',armed:`Waiting for an external start tone (${START_FREQUENCIES_HZ.map(hz=>`${hz} ± ${TOLERANCE_HZ} Hz`).join(' / ')}). Live microphone diagnostics below.`,starting:'Preparing audio…',running:'Countdown in progress.',stopped:'Press START to begin again, or ARM to wait for a new signal.',finished:'Round complete. Press ARM or START for the next round.'};
+ const hints={ready:'Choose a duration and press ARM to listen, or START for manual timing.',arming:'Allow microphone access when prompted.',armed:`Waiting for an external start tone (${START_FREQUENCIES_HZ.map(hz=>`${hz} ± ${TOLERANCE_HZ} Hz`).join(' / ')}). Live microphone diagnostics below.`,starting:'Preparing audio…',running:'Countdown in progress.',stopped:'Press START to begin again, or ARM to wait for a new signal.',finished:'Round complete. Automatically resetting in 2 seconds.'};
  $('hint').textContent=hints[state];$('arm').textContent=['armed','arming'].includes(state)?'DISARM':'ARM';
  $('arm').disabled=state==='running'||state==='starting';$('start').disabled=state==='running'||state==='starting';$('stop').disabled=!['arming','armed','starting','running'].includes(state);
  document.querySelectorAll('#presets button').forEach(b=>{b.disabled=state==='running'||busy();const selected=b.id==='custom'?custom:!custom&&Number(b.dataset.duration)===duration;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
@@ -92,7 +94,9 @@ async function keepAwake(){if(!needsWake()||wakeLock||wakePending||!navigator.wa
 function releaseWake(){const lock=wakeLock;wakeLock=null;if(lock)lock.release().catch(()=>{});}
 function closeMic(){if(monitor!==null)clearInterval(monitor);monitor=null;if(source){try{source.disconnect();}catch{}}if(analyser){try{analyser.disconnect();}catch{}}if(micSink){try{micSink.disconnect();}catch{}}source=null;analyser=null;micSink=null;if(stream){for(const track of stream.getTracks())track.stop();}stream=null;}
 function clearTicker(){if(ticker!==null)clearInterval(ticker);ticker=null;}
-function cancel(next='ready',restore=true){++requestId;clearTicker();closeMic();silence();setAudioMode('playback');releaseWake();state=next;if(restore)remaining=duration;render();}
+function clearAutoReset(){if(autoResetTimer!==null)clearTimeout(autoResetTimer);autoResetTimer=null;}
+function scheduleAutoReset(){clearAutoReset();const token=requestId;autoResetTimer=setTimeout(()=>{autoResetTimer=null;if(token===requestId&&state==='finished'){cancel();setError();}},AUTO_RESET_MS);}
+function cancel(next='ready',restore=true){clearAutoReset();++requestId;clearTicker();closeMic();silence();setAudioMode('playback');releaseWake();state=next;if(restore)remaining=duration;render();}
 // Recognition is local and is limited to a sustained external start tone.
 // Add additional accepted start frequencies (Hz) to this array.
 const START_FREQUENCIES_HZ = [3030, 2350];
@@ -117,31 +121,68 @@ function classifySpectrum(bins,sampleRate,fftSize,startHz){
  const match=inBand&&target>=MIN_LEVEL_DB&&snr>=MIN_LOCAL_SNR_DB;
  return {match,startHz,peakHz:Math.round(peakHz),level:target,snr,reason:!inBand?'OUT OF BAND':target<MIN_LEVEL_DB?'LOW LEVEL':snr<MIN_LOCAL_SNR_DB?'LOW CONTRAST':'TONE DETECTED'};
 }
+// Estimate the onset in recent microphone samples rather than the time at
+// which the FFT first reports a match. Audio frames are aligned on the
+// AudioContext sample clock; their end is mapped to the monotonic UI clock.
+const ONSET_HISTORY_MS=180, ONSET_WINDOW_MS=8, ONSET_HOP_MS=2;
+function estimateOnset(history,sampleRate,hz){
+ const latest=history[history.length-1];if(!latest)return null;
+ const end=latest.endFrame, start=Math.max(history[0].endFrame-history[0].samples.length,end-Math.round(sampleRate*ONSET_HISTORY_MS/1000));
+ const data=new Float32Array(end-start);
+ for(const frame of history){
+  const from=frame.endFrame-frame.samples.length, lo=Math.max(start,from), hi=Math.min(end,frame.endFrame);
+  if(hi>lo)data.set(frame.samples.subarray(lo-from,hi-from),lo-start);
+ }
+ const n=Math.max(8,Math.round(sampleRate*ONSET_WINDOW_MS/1000)),hop=Math.max(1,Math.round(sampleRate*ONSET_HOP_MS/1000));
+ const cos=new Float64Array(n),sin=new Float64Array(n),w=2*Math.PI*hz/sampleRate;
+ for(let i=0;i<n;i++){cos[i]=Math.cos(w*i);sin[i]=Math.sin(w*i);}
+ const blocks=[];
+ for(let pos=0;pos+n<=data.length;pos+=hop){
+  let re=0,im=0,power=0;
+  for(let j=0;j<n;j++){const x=data[pos+j];re+=x*cos[j];im+=x*sin[j];power+=x*x;}
+  const amp=2*Math.hypot(re,im)/n;
+  const purity=power>0?amp*amp/(2*power/n):0;
+  blocks.push({pos,amp,purity});
+ }
+ // A partial leading block is allowed, but a broadband transient is not.
+ // The amplitude floor is relative to the observed tone, not room volume.
+ let peak=0;for(const b of blocks)if(b.purity>=.35)peak=Math.max(peak,b.amp);
+ if(peak===0)return null;
+ const good=b=>b.amp>=Math.max(1e-7,peak*.15)&&b.purity>=.35;
+ let last=blocks.length-1;while(last>=0&&!good(blocks[last]))last--;
+ if(last<0||data.length-(blocks[last].pos+n)>sampleRate*.025)return null;
+ let first=last,misses=0;
+ for(let i=last-1;i>=0;i--){if(good(blocks[i])){first=i;misses=0;}else if(++misses>2)break;}
+ // A leading window becomes tonal once part of it contains the tone.
+ // Its midpoint is a conservative estimate, not an exact hardware timestamp.
+ const onsetFrame=start+blocks[first].pos+n/2;
+ return latest.at-(end-onsetFrame)*1000/sampleRate;
+}
 class ToneGate{
  constructor(){this.reset();}
  reset(){this.first=null;this.last=null;this.previous=null;this.goodMs=0;this.count=0;this.wasMatch=false;}
- update(match,now){
+ update(match,now,findOnset){
   if(this.previous!==null&&now-this.previous>MAX_GAP_MS)this.reset();
   if(this.last!==null&&now-this.last>MAX_GAP_MS)this.reset();
   const delta=this.previous===null?0:now-this.previous;
   this.previous=now;
   if(!match){this.wasMatch=false;return null;}
-  if(this.first===null)this.first=now;
+  if(this.first===null){const estimated=findOnset?.();this.first=Number.isFinite(estimated)?Math.min(now,Math.max(now-ONSET_HISTORY_MS,estimated)):now;}
   if(this.wasMatch)this.goodMs+=Math.min(delta,60);
   this.wasMatch=true;this.last=now;this.count++;
   return this.goodMs>=MIN_TONE_MS&&this.count>=8?this.first:null;
  }
 }
 function cueFor(prev,next,total){if(next===prev)return null;if(next===0)return 'finish';if(next<=10)return 'final';if(Math.floor((total-next)/30)>Math.floor((total-prev)/30))return 'interval';return null;}
-function tick(){if(state!=='running')return;const next=Math.max(0,Math.ceil((deadline-performance.now())/1000));if(next===lastDisplayed)return;const cue=cueFor(lastDisplayed,next,duration);remaining=next;lastDisplayed=next;if(cue==='finish'){clearTicker();state='finished';playCue(440,.65);releaseWake();}else if(cue==='final')playCue(1100,.085);else if(cue==='interval')playCue(880,.12);render();}
+function tick(){if(state!=='running')return;const next=Math.max(0,Math.ceil((deadline-performance.now())/1000));if(next===lastDisplayed)return;const cue=cueFor(lastDisplayed,next,duration);remaining=next;lastDisplayed=next;if(cue==='finish'){clearTicker();state='finished';playCue(440,.65);scheduleAutoReset();keepAwake();}else if(cue==='final')playCue(1100,.085);else if(cue==='interval')playCue(880,.12);render();}
 function beginCountdown(onset=performance.now()){
- ++requestId;closeMic();clearTicker();silence();setError();state='running';remaining=duration;lastDisplayed=duration;deadline=onset+duration*1000;recoverPlayback();render();keepAwake();ticker=setInterval(tick,35);tick();
+ clearAutoReset();++requestId;closeMic();clearTicker();silence();setError();state='running';remaining=duration;lastDisplayed=duration;deadline=onset+duration*1000;recoverPlayback();render();keepAwake();ticker=setInterval(tick,35);tick();
 }
-async function manualStart(){if(state==='running'||state==='starting')return;const token=++requestId;closeMic();silence();setAudioMode('playback');setError();state='starting';render();keepAwake();try{await ensureAudio();if(token!==requestId)return;beginCountdown();}catch(e){if(token!==requestId)return;cancel();setError(e.message||'Unable to enable audio.');}}
+async function manualStart(){if(state==='running'||state==='starting')return;clearAutoReset();const token=++requestId;closeMic();silence();setAudioMode('playback');setError();state='starting';render();keepAwake();try{await ensureAudio();if(token!==requestId)return;beginCountdown();}catch(e){if(token!==requestId)return;cancel();setError(e.message||'Unable to enable audio.');}}
 async function arm(){
  if(['armed','arming'].includes(state)){cancel();setError();return;}if(state==='running'||state==='starting')return;
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){setError('Microphone access requires HTTPS (or localhost) and a supported browser.');return;}
- const token=++requestId;closeMic();silence();remaining=duration;state='arming';setError();render();keepAwake();let acquired=null;
+ clearAutoReset();const token=++requestId;closeMic();silence();remaining=duration;state='arming';setError();render();keepAwake();let acquired=null;
  try{
   // Both calls are initiated directly by the user's tap.
   setAudioMode('play-and-record');const audioReady=ensureAudio();audioReady.catch(()=>{});
@@ -149,16 +190,21 @@ async function arm(){
   await audioReady;
   if(token!==requestId){acquired.getTracks().forEach(t=>t.stop());return;}
   stream=acquired;if(audio.state!=='running')await audio.resume();if(token!==requestId){acquired.getTracks().forEach(t=>t.stop());return;}if(audio.state!=='running')throw new Error('Audio interrupted. Press ARM again.');source=audio.createMediaStreamSource(stream);analyser=audio.createAnalyser();analyser.fftSize=FFT_SIZE;analyser.smoothingTimeConstant=0;source.connect(analyser);micSink=audio.createGain();micSink.gain.value=0;analyser.connect(micSink);micSink.connect(audio.destination);
-  const bins=new Float32Array(analyser.frequencyBinCount),gates=START_FREQUENCIES_HZ.map(()=>new ToneGate());let lastMicUpdate=0,peakHold=null;state='armed';render();
+  const bins=new Float32Array(analyser.frequencyBinCount),gates=START_FREQUENCIES_HZ.map(()=>new ToneGate());const history=[];let lastMicUpdate=0,peakHold=null;state='armed';render();
   for(const track of stream.getAudioTracks())track.addEventListener('ended',()=>{if(token===requestId&&state==='armed'){cancel();setError('Microphone disconnected. Press ARM to reconnect.');}});
   monitor=setInterval(()=>{
    if(token!==requestId||state!=='armed')return;
-   if(document.hidden||audio.state!=='running'||stream.getAudioTracks().some(t=>t.muted||t.readyState!=='live')){gates.forEach(gate=>gate.reset());$('mic').textContent='MIC INTERRUPTED · check permissions';return;}
-   analyser.getFloatFrequencyData(bins);const now=performance.now();
+   if(document.hidden||audio.state!=='running'||stream.getAudioTracks().some(t=>t.muted||t.readyState!=='live')){gates.forEach(gate=>gate.reset());history.length=0;$('mic').textContent='MIC INTERRUPTED · check permissions';return;}
+   analyser.getFloatFrequencyData(bins);
+   const samples=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(samples);
+   const endFrame=Math.round(audio.currentTime*audio.sampleRate),now=performance.now();
+   history.push({samples,endFrame,at:now});
+   while(history.length>1&&history[0].endFrame<endFrame-audio.sampleRate*ONSET_HISTORY_MS/1000)history.shift();
+   while(history.length>12)history.shift();
    // Each accepted frequency has its own duration gate.
    const results=START_FREQUENCIES_HZ.map((hz,i)=>{
     const result=classifySpectrum(bins,audio.sampleRate,analyser.fftSize,hz);
-    const gate=gates[i],onset=gate.update(result.match,now);
+    const gate=gates[i],onset=gate.update(result.match,now,()=>estimateOnset(history,audio.sampleRate,result.peakHz));
     return {...result,goodMs:gate.goodMs,onset};
    });
    const triggered=results.filter(r=>r.onset!==null).sort((a,b)=>a.onset-b.onset||b.level-a.level)[0];
@@ -171,12 +217,12 @@ async function arm(){
   },30);
  }catch(e){if(acquired)acquired.getTracks().forEach(t=>t.stop());if(token!==requestId)return;cancel();setError(e.name==='NotAllowedError'?'Microphone permission denied. Allow access in Safari settings and press ARM again.':(e.message||'Unable to access the microphone.'));}
 }
-function applyDuration(value,isCustom){if(state==='running'||busy()||!Number.isFinite(value)||value<1)return;duration=clampDuration(value);custom=isCustom;remaining=duration;if(state==='finished'||state==='stopped')state='ready';$('customTime').value=duration;save();setError();render();}
+function applyDuration(value,isCustom){if(state==='running'||busy()||!Number.isFinite(value)||value<1)return;duration=clampDuration(value);custom=isCustom;remaining=duration;if(state==='finished'||state==='stopped'){clearAutoReset();releaseWake();state='ready';}$('customTime').value=duration;save();setError();render();}
 document.querySelectorAll('[data-duration]').forEach(b=>b.onclick=()=>applyDuration(Number(b.dataset.duration),false));
 $('custom').onclick=()=>{if(state==='running'||busy())return;custom=true;$('customTime').value=duration;save();render();$('customTime').focus();$('customTime').select();};
 $('customTime').addEventListener('change',()=>{const n=Number($('customTime').value);if(!Number.isFinite(n)||n<1){$('customTime').value=duration;return;}applyDuration(n,true);});
 $('arm').onclick=arm;$('start').onclick=manualStart;$('testSound').onclick=testSound;
-$('stop').onclick=()=>{if(state==='running'){remaining=Math.max(0,Math.ceil((deadline-performance.now())/1000));cancel(remaining===0?'finished':'stopped',false);}else cancel();setError();};
+$('stop').onclick=()=>{if(state==='running'){remaining=Math.max(0,Math.ceil((deadline-performance.now())/1000));cancel(remaining===0?'finished':'stopped',false);if(state==='finished')scheduleAutoReset();}else cancel();setError();};
 $('reset').onclick=()=>{cancel();setError();};
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='armed'||state==='arming'){cancel();setError('Listening stopped because the app went into the background. Press ARM again.');}releaseWake();}else{if(state==='running'){recoverPlayback();tick();}keepAwake();}});
 window.addEventListener('pagehide',()=>{cancel();});
