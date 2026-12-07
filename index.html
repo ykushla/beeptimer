@@ -10,12 +10,12 @@
 <style>
 :root{color-scheme:dark; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:#101114;color:#f5f5f5;font-synthesis:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding: max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
-main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}h1{font-size:15px;letter-spacing:.22em;margin:0}small,.muted{color:#999da6}header small{font-size:11px;letter-spacing:.1em}.display{padding:22px 0 28px;text-align:center}#status{font-size:13px;font-weight:700;letter-spacing:.15em;color:#a9adb7;display:flex;justify-content:center;align-items:center;gap:8px}#status:before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor}body[data-state=armed] #status{color:#ffbd55}body[data-state=running] #status{color:#5fd18e}body[data-state=finished] #status{color:#ff6969}#clock{font-size:clamp(58px,22vw,116px);line-height:1.15;letter-spacing:-.065em;font-weight:750;font-variant-numeric:tabular-nums;margin:14px 0 20px;white-space:nowrap}#clock.warning{color:#ff6767}progress{width:100%;height:5px;appearance:none;-webkit-appearance:none;border:0;display:block;background:#2c2e35;border-radius:12px;overflow:hidden}progress::-webkit-progress-bar{background:#2c2e35;border-radius:12px}progress::-webkit-progress-value{background:#b9beca;border-radius:12px}progress::-moz-progress-bar{background:#b9beca}body[data-state=running] progress::-webkit-progress-value{background:#5fd18e}.label{display:block;font-size:11px;letter-spacing:.14em;font-weight:700;color:#a9adb7;margin:0 0 9px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}button,input{font:inherit;color:inherit;border:1px solid #343740;border-radius:12px;background:#22242a;min-height:54px}button{cursor:pointer;touch-action:manipulation;font-size:14px;font-weight:700;padding:10px 4px}button:active:not(:disabled){transform:scale(.98)}button:disabled{opacity:.35;cursor:default}button.selected{border-color:#c3c7d2;background:#363943}button:focus-visible,input:focus-visible{outline:2px solid #aabfff;outline-offset:3px}#customRow{margin-top:10px;display:flex;align-items:center;gap:12px}#customRow[hidden]{display:none}#customTime{width:100%;padding:10px 14px;min-width:0;font-size:18px}#arm{width:100%;margin-top:18px;min-height:64px;border-color:#a76a22;background:#5a3a18;color:#ffe0aa;letter-spacing:.12em}body[data-state=armed] #arm{background:#f6b64d;color:#241707;border-color:#f6b64d}.controls{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:10px}.controls button{min-height:60px}#start{background:#1d6240;border-color:#327f54;color:#e0ffeb}#stop{background:#57282c;border-color:#823e45;color:#ffe2e2}.info{min-height:46px;margin:14px 0 0;text-align:center;color:#a9adb7;font-size:13px;line-height:1.5}#error{color:#ff9c9c;overflow-wrap:anywhere}#mic{font-size:12px;margin:0 0 14px;min-height:18px;color:#999da6}footer{text-align:center;font-size:11px;color:#777c86;margin-top:12px}button,input{user-select:none}input{user-select:auto}
+main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}h1{font-size:15px;letter-spacing:.22em;margin:0}small,.muted{color:#999da6}header small{font-size:11px;letter-spacing:.1em}.display{padding:22px 0 28px;text-align:center}#status{font-size:13px;font-weight:700;letter-spacing:.15em;color:#a9adb7;display:flex;justify-content:center;align-items:center;gap:8px}#status:before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor}body[data-state=armed] #status{color:#ffbd55}body[data-state=running] #status{color:#5fd18e}body[data-state=finished] #status{color:#ff6969}#clock{font-size:clamp(58px,22vw,116px);line-height:1.15;letter-spacing:-.065em;font-weight:750;font-variant-numeric:tabular-nums;margin:14px 0 20px;white-space:nowrap}#clock.warning{color:#ff6767}progress{width:100%;height:5px;appearance:none;-webkit-appearance:none;border:0;display:block;background:#2c2e35;border-radius:12px;overflow:hidden}progress::-webkit-progress-bar{background:#2c2e35;border-radius:12px}progress::-webkit-progress-value{background:#b9beca;border-radius:12px}progress::-moz-progress-bar{background:#b9beca}body[data-state=running] progress::-webkit-progress-value{background:#5fd18e}.label{display:block;font-size:11px;letter-spacing:.14em;font-weight:700;color:#a9adb7;margin:0 0 9px}.grid{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}button,input{font:inherit;color:inherit;border:1px solid #343740;border-radius:12px;background:#22242a;min-height:54px}button{cursor:pointer;touch-action:manipulation;font-size:14px;font-weight:700;padding:10px 4px}button:active:not(:disabled){transform:scale(.98)}button:disabled{opacity:.35;cursor:default}button.selected{border-color:#c3c7d2;background:#363943}button:focus-visible,input:focus-visible{outline:2px solid #aabfff;outline-offset:3px}#customRow{margin-top:10px;display:flex;align-items:center;gap:12px}#customRow[hidden]{display:none}#customTime{width:100%;padding:10px 14px;min-width:0;font-size:18px}#arm{width:100%;margin-top:18px;min-height:64px;border-color:#a76a22;background:#5a3a18;color:#ffe0aa;letter-spacing:.12em}body[data-state=armed] #arm{background:#f6b64d;color:#241707;border-color:#f6b64d}.controls{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:10px}.controls button{min-height:60px}#start{background:#1d6240;border-color:#327f54;color:#e0ffeb}#stop{background:#57282c;border-color:#823e45;color:#ffe2e2}.info{min-height:46px;margin:14px 0 0;text-align:center;color:#a9adb7;font-size:13px;line-height:1.5}#error{color:#ff9c9c;overflow-wrap:anywhere}#mic{font-size:12px;margin:0 0 14px;min-height:18px;color:#999da6}footer{text-align:center;font-size:11px;color:#777c86;margin-top:12px}button,input{user-select:none}input{user-select:auto}
 </style>
 </head>
 <body data-state="ready">
 <main>
-<header><h1>BEEP TIMER</h1><small>V1.4</small></header>
+<header><h1>BEEP TIMER</h1><small>V1.5</small></header>
 <section class="display" aria-label="Countdown">
 <div id="status" role="status">READY</div>
 <div id="clock" role="timer" aria-live="off">01:30</div>
@@ -23,7 +23,7 @@ main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-c
 </section>
 <label class="label">DURATION · SECONDS</label>
 <div class="grid" id="presets">
-<button type="button" data-duration="60">60</button><button type="button" data-duration="90">90</button><button type="button" data-duration="120">120</button><button type="button" id="custom">CUSTOM</button>
+<button type="button" data-duration="30">30</button><button type="button" data-duration="60">60</button><button type="button" data-duration="90">90</button><button type="button" data-duration="120">120</button><button type="button" id="custom">CUSTOM</button>
 </div>
 <div id="customRow" hidden><label for="customTime" class="muted">Seconds</label><input id="customTime" type="number" inputmode="numeric" min="1" max="86400" step="1" value="90"></div>
 <button type="button" id="arm">ARM</button>
@@ -37,7 +37,7 @@ main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-c
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
-const presets=[60,90,120];
+const presets=[30,60,90,120];
 const clampDuration=n=>Math.max(1,Math.min(86400,Math.round(n)));
 function loadSettings(){try{const v=JSON.parse(localStorage.getItem('beepTimer.v1'));if(v&&Number.isFinite(v.duration)&&v.duration>=1&&v.duration<=86400)return {duration:clampDuration(v.duration),custom:!!v.custom};}catch{}return {duration:90,custom:false};}
 let {duration,custom}=loadSettings();
@@ -53,7 +53,7 @@ function render(){
  $('progress').max=duration;$('progress').value=remaining;
  const names={ready:'READY',arming:'REQUESTING MICROPHONE',armed:'ARMED · LISTENING',starting:'STARTING',running:'RUNNING',stopped:'STOPPED',finished:'TIME UP'};
  $('status').textContent=names[state];
- const hints={ready:'Choose a duration and press ARM to listen, or START for manual timing.',arming:'Allow microphone access when prompted.',armed:'Waiting for the external start tone (2930–3130 Hz). Live microphone diagnostics below.',starting:'Preparing audio…',running:'Countdown in progress.',stopped:'Press START to begin again, or ARM to wait for a new signal.',finished:'Round complete. Press ARM or START for the next round.'};
+ const hints={ready:'Choose a duration and press ARM to listen, or START for manual timing.',arming:'Allow microphone access when prompted.',armed:`Waiting for an external start tone (${START_FREQUENCIES_HZ.map(hz=>`${hz} ± ${TOLERANCE_HZ} Hz`).join(' / ')}). Live microphone diagnostics below.`,starting:'Preparing audio…',running:'Countdown in progress.',stopped:'Press START to begin again, or ARM to wait for a new signal.',finished:'Round complete. Press ARM or START for the next round.'};
  $('hint').textContent=hints[state];$('arm').textContent=['armed','arming'].includes(state)?'DISARM':'ARM';
  $('arm').disabled=state==='running'||state==='starting';$('start').disabled=state==='running'||state==='starting';$('stop').disabled=!['arming','armed','starting','running'].includes(state);
  document.querySelectorAll('#presets button').forEach(b=>{b.disabled=state==='running'||busy();const selected=b.id==='custom'?custom:!custom&&Number(b.dataset.duration)===duration;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
@@ -94,11 +94,13 @@ function closeMic(){if(monitor!==null)clearInterval(monitor);monitor=null;if(sou
 function clearTicker(){if(ticker!==null)clearInterval(ticker);ticker=null;}
 function cancel(next='ready',restore=true){++requestId;clearTicker();closeMic();silence();setAudioMode('playback');releaseWake();state=next;if(restore)remaining=duration;render();}
 // Recognition is local and is limited to a sustained external start tone.
-const START_HZ=3030,TOLERANCE_HZ=100,MIN_TONE_MS=400,FFT_SIZE=4096;
+// Add additional accepted start frequencies (Hz) to this array.
+const START_FREQUENCIES_HZ = [3030, 2350];
+const TOLERANCE_HZ=100,MIN_TONE_MS=400,FFT_SIZE=4096;
 const MIN_LEVEL_DB=-85,MIN_LOCAL_SNR_DB=10,MAX_GAP_MS=120;
-function classifySpectrum(bins,sampleRate,fftSize){
+function classifySpectrum(bins,sampleRate,fftSize,startHz){
  const step=sampleRate/fftSize,guard=TOLERANCE_HZ+80;
- const lo=Math.max(1,Math.floor((START_HZ-guard)/step)),hi=Math.min(bins.length-2,Math.ceil((START_HZ+guard)/step));
+ const lo=Math.max(1,Math.floor((startHz-guard)/step)),hi=Math.min(bins.length-2,Math.ceil((startHz+guard)/step));
  let target=-Infinity,peakIndex=lo;
  for(let i=lo;i<=hi;i++)if(bins[i]>target){target=bins[i];peakIndex=i;}
  const left=bins[peakIndex-1],right=bins[peakIndex+1],denom=left-2*target+right;
@@ -106,14 +108,14 @@ function classifySpectrum(bins,sampleRate,fftSize){
  const peakHz=(peakIndex+offset)*step;
  // Compare with nearby background, not the loudest unrelated sound in the room.
  const floor=[];
- for(let i=Math.max(1,Math.ceil((START_HZ-500)/step));i<=Math.min(bins.length-1,Math.floor((START_HZ+500)/step));i++){
-  if(Math.abs(i*step-START_HZ)>guard)floor.push(Number.isFinite(bins[i])?bins[i]:-140);
+ for(let i=Math.max(1,Math.ceil((startHz-500)/step));i<=Math.min(bins.length-1,Math.floor((startHz+500)/step));i++){
+  if(Math.abs(i*step-startHz)>guard)floor.push(Number.isFinite(bins[i])?bins[i]:-140);
  }
  floor.sort((a,b)=>a-b);
  const noise=floor.length?floor[Math.floor(floor.length/2)]:-140;
- const snr=target-noise,inBand=Math.abs(peakHz-START_HZ)<=TOLERANCE_HZ;
+ const snr=target-noise,inBand=Math.abs(peakHz-startHz)<=TOLERANCE_HZ;
  const match=inBand&&target>=MIN_LEVEL_DB&&snr>=MIN_LOCAL_SNR_DB;
- return {match,peakHz:Math.round(peakHz),level:target,snr,reason:!inBand?'OUT OF BAND':target<MIN_LEVEL_DB?'LOW LEVEL':snr<MIN_LOCAL_SNR_DB?'LOW CONTRAST':'TONE DETECTED'};
+ return {match,startHz,peakHz:Math.round(peakHz),level:target,snr,reason:!inBand?'OUT OF BAND':target<MIN_LEVEL_DB?'LOW LEVEL':snr<MIN_LOCAL_SNR_DB?'LOW CONTRAST':'TONE DETECTED'};
 }
 class ToneGate{
  constructor(){this.reset();}
@@ -147,14 +149,24 @@ async function arm(){
   await audioReady;
   if(token!==requestId){acquired.getTracks().forEach(t=>t.stop());return;}
   stream=acquired;if(audio.state!=='running')await audio.resume();if(token!==requestId){acquired.getTracks().forEach(t=>t.stop());return;}if(audio.state!=='running')throw new Error('Audio interrupted. Press ARM again.');source=audio.createMediaStreamSource(stream);analyser=audio.createAnalyser();analyser.fftSize=FFT_SIZE;analyser.smoothingTimeConstant=0;source.connect(analyser);micSink=audio.createGain();micSink.gain.value=0;analyser.connect(micSink);micSink.connect(audio.destination);
-  const bins=new Float32Array(analyser.frequencyBinCount),gate=new ToneGate();let lastMicUpdate=0,peakHold=null;state='armed';render();
+  const bins=new Float32Array(analyser.frequencyBinCount),gates=START_FREQUENCIES_HZ.map(()=>new ToneGate());let lastMicUpdate=0,peakHold=null;state='armed';render();
   for(const track of stream.getAudioTracks())track.addEventListener('ended',()=>{if(token===requestId&&state==='armed'){cancel();setError('Microphone disconnected. Press ARM to reconnect.');}});
   monitor=setInterval(()=>{
    if(token!==requestId||state!=='armed')return;
-   if(document.hidden||audio.state!=='running'||stream.getAudioTracks().some(t=>t.muted||t.readyState!=='live')){gate.reset();$('mic').textContent='MIC INTERRUPTED · check permissions';return;}
-   analyser.getFloatFrequencyData(bins);const result=classifySpectrum(bins,audio.sampleRate,analyser.fftSize),now=performance.now();const onset=gate.update(result.match,now);
+   if(document.hidden||audio.state!=='running'||stream.getAudioTracks().some(t=>t.muted||t.readyState!=='live')){gates.forEach(gate=>gate.reset());$('mic').textContent='MIC INTERRUPTED · check permissions';return;}
+   analyser.getFloatFrequencyData(bins);const now=performance.now();
+   // Each accepted frequency has its own duration gate.
+   const results=START_FREQUENCIES_HZ.map((hz,i)=>{
+    const result=classifySpectrum(bins,audio.sampleRate,analyser.fftSize,hz);
+    const gate=gates[i],onset=gate.update(result.match,now);
+    return {...result,goodMs:gate.goodMs,onset};
+   });
+   const triggered=results.filter(r=>r.onset!==null).sort((a,b)=>a.onset-b.onset||b.level-a.level)[0];
+   const result=triggered||results.reduce((best,r)=>!best||Number(r.match)>Number(best.match)||(r.match===best.match&&r.level>best.level)?r:best,null);
+   if(!result)return;
+   const onset=triggered?triggered.onset:null;
    if(Number.isFinite(result.level)&&(!peakHold||now-peakHold.at>2500||result.level>peakHold.level))peakHold={...result,at:now};
-   if(now-lastMicUpdate>100){const db=x=>Number.isFinite(x)?Math.round(x):'—';$('mic').textContent=`MIC ON · ${result.reason} | ${result.peakHz} Hz · ${db(result.level)} dBFS · contrast ${db(result.snr)} dB · ${Math.round(gate.goodMs)} ms${peakHold?` | Recent peak: ${peakHold.peakHz} Hz / ${db(peakHold.level)} dBFS`:''}`;lastMicUpdate=now;}
+   if(now-lastMicUpdate>100){const db=x=>Number.isFinite(x)?Math.round(x):'—';$('mic').textContent=`MIC ON · ${result.reason} | ${result.peakHz} Hz · ${db(result.level)} dBFS · contrast ${db(result.snr)} dB · ${Math.round(result.goodMs)} ms${peakHold?` | Recent peak: ${peakHold.peakHz} Hz / ${db(peakHold.level)} dBFS`:''}`;lastMicUpdate=now;}
    if(onset!==null)beginCountdown(onset);
   },30);
  }catch(e){if(acquired)acquired.getTracks().forEach(t=>t.stop());if(token!==requestId)return;cancel();setError(e.name==='NotAllowedError'?'Microphone permission denied. Allow access in Safari settings and press ARM again.':(e.message||'Unable to access the microphone.'));}

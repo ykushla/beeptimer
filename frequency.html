@@ -14,18 +14,18 @@
 <div class="controls"><button id="toggle">Увімкнути мікрофон</button><button id="reset">Скинути</button></div>
 <div id="status" role="status">Мікрофон вимкнено</div>
 <section class="panel"><div class="label">Поточна домінантна частота</div><div class="value"><span id="live">—</span> <span class="unit">Гц</span></div><div class="details" id="liveInfo">Очікування звуку</div><div class="meter" aria-hidden="true"><div id="level"></div></div></section>
-<section class="panel"><div class="label">Останній стабільний тон</div><div class="saved"><span id="saved">—</span> <span class="unit">Гц</span></div><div id="savedInfo" class="details">Результат зберігається після завершення звуку.</div><div id="difference" class="details"></div></section>
-<section class="panel"><div class="label">Спектр · 0–5 кГц</div><canvas id="spectrum" aria-label="Спектр частот"></canvas><div class="axis"><span>0</span><span>1 кГц</span><span>2 кГц</span><span>3 кГц</span><span>4 кГц</span><span>5 кГц</span></div><p class="note">Пунктирна лінія — контрольна частота 2350 Гц.</p></section>
+<section class="panel"><div class="label">Останній стабільний тон</div><div class="saved"><span id="saved">—</span> <span class="unit">Гц</span></div><div id="savedInfo" class="details">Результат зберігається після завершення звуку.</div></section>
+<section class="panel"><div class="label">Спектр · 0–5 кГц</div><canvas id="spectrum" aria-label="Спектр частот"></canvas><div class="axis"><span>0</span><span>1 кГц</span><span>2 кГц</span><span>3 кГц</span><span>4 кГц</span><span>5 кГц</span></div></section>
 <p class="note" id="technical">Дозволь доступ до мікрофона, відтвори сигнал і переглянь збережений результат. Для найкращого вимірювання уникай сторонніх звуків. Аудіо обробляється локально, не записується та не надсилається.</p>
 </main>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const toggle=$('toggle'),status=$('status'),canvas=$('spectrum'),ctx=canvas.getContext('2d');
-const REFERENCE=2350, FFT_SIZE=8192, UPDATE_MS=65;
+const FFT_SIZE=8192, UPDATE_MS=65;
 let audio=null,stream=null,source=null,analyser=null,spectrum=null,wave=null,raf=0,lastUpdate=0,active=false,starting=false,generation=0;
 let stable=[],lastSaved=null;
-function reset(){stable=[];lastSaved=null;$('saved').textContent='—';$('savedInfo').textContent='Результат зберігається після завершення звуку.';$('difference').textContent='';}
+function reset(){stable=[];lastSaved=null;$('saved').textContent='—';$('savedInfo').textContent='Результат зберігається після завершення звуку.';}
 $('reset').addEventListener('click',reset);
 function setLive(freq,info,rms=-100){$('live').textContent=freq===null?'—':Math.round(freq).toLocaleString('uk-UA');$('liveInfo').textContent=info;$('level').style.width=`${Math.max(0,Math.min(100,(rms+70)/70*100))}%`;}
 function draw(data=null){
@@ -36,7 +36,6 @@ function draw(data=null){
  ctx.strokeStyle='#354254';ctx.lineWidth=1;
  for(let i=0;i<=5;i++){const x=i*w/5;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
  if(data&&audio){const step=audio.sampleRate/FFT_SIZE;ctx.fillStyle='#65e3ad';for(let x=0;x<Math.ceil(w);x++){let lo=Math.floor(x/w*5000/step),hi=Math.max(lo+1,Math.ceil((x+1)/w*5000/step)),v=-110;for(let k=lo;k<Math.min(hi,data.length);k++)v=Math.max(v,data[k]);const bh=Math.max(0,Math.min(h,(v+100)/80*h));ctx.fillRect(x,h-bh,1,bh);}}
- ctx.strokeStyle='#f1c75b';ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(w*REFERENCE/5000,0);ctx.lineTo(w*REFERENCE/5000,h);ctx.stroke();ctx.setLineDash([]);
 }
 function median(a){const b=[...a].sort((x,y)=>x-y),m=Math.floor(b.length/2);return b.length%2?b[m]:(b[m-1]+b[m])/2;}
 function measure(){
@@ -58,11 +57,10 @@ function measure(){
  if(stable.length&&Math.abs(hz-median(stable))>tolerance)stable=[];
  stable.push(hz);if(stable.length>7)stable.shift();
  if(stable.length>=4){
-   const measured=median(stable),delta=measured-REFERENCE;
+   const measured=median(stable);
    lastSaved=measured;
    $('saved').textContent=Math.round(measured).toLocaleString('uk-UA');
    $('savedInfo').textContent=`Зафіксовано о ${new Date().toLocaleTimeString('uk-UA')} · розкид ${Math.round(Math.max(...stable)-Math.min(...stable))} Гц`;
-   $('difference').textContent=`Відхилення від 2350 Гц: ${delta>=0?'+':''}${delta.toFixed(1)} Гц (${delta>=0?'+':''}${(delta/REFERENCE*100).toFixed(2)}%)`;
  }
  draw(spectrum);
 }
