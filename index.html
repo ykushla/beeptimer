@@ -18,7 +18,7 @@ main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-c
 </head>
 <body data-state="ready">
 <main>
-<header><h1>BEEP TIMER</h1><small>V1.10</small></header>
+<header><h1>BEEP TIMER</h1><small>V1.11</small></header>
 <section class="display" aria-label="Countdown">
 <div id="status" role="status">READY</div>
 <div id="clock" role="timer" aria-live="off">01:30</div>
@@ -116,8 +116,8 @@ function clearAutoReset(){if(autoResetTimer!==null)clearTimeout(autoResetTimer);
 function scheduleAutoReset(){clearAutoReset();const token=requestId;autoResetTimer=setTimeout(()=>{autoResetTimer=null;if(token===requestId&&state==='finished'){cancel();setError();}},AUTO_RESET_MS);}
 function cancel(next='ready',restore=true){clearAutoReset();++requestId;clearTicker();closeMic();silence();setAudioMode('playback');releaseWake();state=next;if(restore)remaining=duration;render();}
 // Universal tone detector: configure the accepted band and stability here.
-const MIN_FREQUENCY_HZ=1000,MAX_FREQUENCY_HZ=4000;
-const FREQUENCY_STABILITY_HZ=30,MIN_TONE_MS=400,MAX_GAP_MS=120;
+const MIN_FREQUENCY_HZ=300,MAX_FREQUENCY_HZ=5000;
+const FREQUENCY_STABILITY_HZ=100,MIN_TONE_MS=400,MAX_GAP_MS=120;
 const FFT_SIZE=4096,MIN_LEVEL_DB=-85,MIN_LOCAL_SNR_DB=10;
 // At least this fraction of in-band spectral energy must be concentrated
 // around the strongest peak. This rejects noise and comparable competing tones.
