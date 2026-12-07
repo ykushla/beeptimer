@@ -6,6 +6,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#101114">
+<meta name="apple-mobile-web-app-title" content="Beep Timer">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon.png">
+<link rel="icon" type="image/png" sizes="180x180" href="./icon.png">
 <title>Beep Timer</title>
 <style>
 :root{color-scheme:dark; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:#101114;color:#f5f5f5;font-synthesis:none}
@@ -15,7 +18,7 @@ main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-c
 </head>
 <body data-state="ready">
 <main>
-<header><h1>BEEP TIMER</h1><small>V1.7</small></header>
+<header><h1>BEEP TIMER</h1><small>V1.9</small></header>
 <section class="display" aria-label="Countdown">
 <div id="status" role="status">READY</div>
 <div id="clock" role="timer" aria-live="off">01:30</div>
@@ -54,7 +57,7 @@ function render(){
  $('progress').max=duration;$('progress').value=remaining;
  const names={ready:'READY',arming:'REQUESTING MICROPHONE',armed:'ARMED · LISTENING',starting:'STARTING',running:'RUNNING',stopped:'STOPPED',finished:'TIME UP'};
  $('status').textContent=names[state];
- const hints={ready:'Choose a duration and press ARM to listen, or START for manual timing.',arming:'Allow microphone access when prompted.',armed:`Waiting for an external start tone (${START_FREQUENCIES_HZ.map(hz=>`${hz} ± ${TOLERANCE_HZ} Hz`).join(' / ')}). Live microphone diagnostics below.`,starting:'Preparing audio…',running:'Countdown in progress.',stopped:'Press START to begin again, or ARM to wait for a new signal.',finished:'Round complete. Automatically resetting in 2 seconds.'};
+ const hints={ready:'Choose a duration and press ARM to listen, or START for manual timing.',arming:'Allow microphone access when prompted.',armed:`Waiting for an external start tone (${MIN_FREQUENCY_HZ}–${MAX_FREQUENCY_HZ} Hz · stable tone). Live microphone diagnostics below.`,starting:'Preparing audio…',running:'Countdown in progress.',stopped:'Press START to begin again, or ARM to wait for a new signal.',finished:'Round complete. Automatically resetting in 2 seconds.'};
  $('hint').textContent=hints[state];$('arm').textContent=['armed','arming'].includes(state)?'DISARM':'ARM';
  $('arm').disabled=state==='running'||state==='starting';$('start').disabled=state==='running'||state==='starting';$('stop').disabled=!['arming','armed','starting','running'].includes(state);
  document.querySelectorAll('#presets button').forEach(b=>{b.disabled=state==='running'||busy();const selected=b.id==='custom'?custom:!custom&&Number(b.dataset.duration)===duration;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
@@ -96,29 +99,40 @@ function clearTicker(){if(ticker!==null)clearInterval(ticker);ticker=null;}
 function clearAutoReset(){if(autoResetTimer!==null)clearTimeout(autoResetTimer);autoResetTimer=null;}
 function scheduleAutoReset(){clearAutoReset();const token=requestId;autoResetTimer=setTimeout(()=>{autoResetTimer=null;if(token===requestId&&state==='finished'){cancel();setError();}},AUTO_RESET_MS);}
 function cancel(next='ready',restore=true){clearAutoReset();++requestId;clearTicker();closeMic();silence();setAudioMode('playback');releaseWake();state=next;if(restore)remaining=duration;render();}
-// Recognition is local and is limited to a sustained external start tone.
-// Add additional accepted start frequencies (Hz) to this array.
-const START_FREQUENCIES_HZ = [3030, 2350];
-const TOLERANCE_HZ=100,MIN_TONE_MS=400,FFT_SIZE=4096;
-const MIN_LEVEL_DB=-85,MIN_LOCAL_SNR_DB=10,MAX_GAP_MS=120;
-function classifySpectrum(bins,sampleRate,fftSize,startHz){
- const step=sampleRate/fftSize,guard=TOLERANCE_HZ+80;
- const lo=Math.max(1,Math.floor((startHz-guard)/step)),hi=Math.min(bins.length-2,Math.ceil((startHz+guard)/step));
+// Universal tone detector: configure the accepted band and stability here.
+const MIN_FREQUENCY_HZ=1000,MAX_FREQUENCY_HZ=4000;
+const FREQUENCY_STABILITY_HZ=30,MIN_TONE_MS=400,MAX_GAP_MS=120;
+const FFT_SIZE=4096,MIN_LEVEL_DB=-85,MIN_LOCAL_SNR_DB=10;
+// At least this fraction of in-band spectral energy must be concentrated
+// around the strongest peak. This rejects noise and comparable competing tones.
+const MIN_TONE_ENERGY_RATIO=0.55;
+function classifySpectrum(bins,sampleRate,fftSize){
+ const step=sampleRate/fftSize;
+ // Search a few bins beyond the edges, then test the interpolated frequency.
+ const lo=Math.max(1,Math.floor(MIN_FREQUENCY_HZ/step)-2),hi=Math.min(bins.length-2,Math.ceil(MAX_FREQUENCY_HZ/step)+2);
  let target=-Infinity,peakIndex=lo;
  for(let i=lo;i<=hi;i++)if(bins[i]>target){target=bins[i];peakIndex=i;}
  const left=bins[peakIndex-1],right=bins[peakIndex+1],denom=left-2*target+right;
  const offset=Number.isFinite(denom)&&denom<0?Math.max(-0.5,Math.min(0.5,0.5*(left-right)/denom)):0;
  const peakHz=(peakIndex+offset)*step;
- // Compare with nearby background, not the loudest unrelated sound in the room.
  const floor=[];
- for(let i=Math.max(1,Math.ceil((startHz-500)/step));i<=Math.min(bins.length-1,Math.floor((startHz+500)/step));i++){
-  if(Math.abs(i*step-startHz)>guard)floor.push(Number.isFinite(bins[i])?bins[i]:-140);
+ for(let i=Math.max(1,Math.ceil((peakHz-500)/step));i<=Math.min(bins.length-1,Math.floor((peakHz+500)/step));i++){
+  if(Math.abs(i*step-peakHz)>180)floor.push(Number.isFinite(bins[i])?bins[i]:-140);
  }
  floor.sort((a,b)=>a-b);
  const noise=floor.length?floor[Math.floor(floor.length/2)]:-140;
- const snr=target-noise,inBand=Math.abs(peakHz-startHz)<=TOLERANCE_HZ;
- const match=inBand&&target>=MIN_LEVEL_DB&&snr>=MIN_LOCAL_SNR_DB;
- return {match,startHz,peakHz:Math.round(peakHz),level:target,snr,reason:!inBand?'OUT OF BAND':target<MIN_LEVEL_DB?'LOW LEVEL':snr<MIN_LOCAL_SNR_DB?'LOW CONTRAST':'TONE DETECTED'};
+ const snr=target-noise;
+ let total=0,tonal=0;
+ const radius=Math.max(45,3*step);
+ for(let i=lo;i<=hi;i++){
+  const energy=Number.isFinite(bins[i])?Math.pow(10,(bins[i]-target)/10):0;
+  total+=energy;if(Math.abs(i*step-peakHz)<=radius)tonal+=energy;
+ }
+ const purity=total>0?tonal/total:0;
+ // Small interpolation error at the exact band endpoints is tolerated.
+ const inBand=peakHz>=MIN_FREQUENCY_HZ-1&&peakHz<=MAX_FREQUENCY_HZ+1;
+ const match=inBand&&target>=MIN_LEVEL_DB&&snr>=MIN_LOCAL_SNR_DB&&purity>=MIN_TONE_ENERGY_RATIO;
+ return {match,peakHz,level:target,snr,purity,reason:!inBand?'OUT OF BAND':target<MIN_LEVEL_DB?'LOW LEVEL':snr<MIN_LOCAL_SNR_DB?'LOW CONTRAST':purity<MIN_TONE_ENERGY_RATIO?'MIXED SOUND':'TONE DETECTED'};
 }
 // Estimate the onset in recent microphone samples rather than the time at
 // which the FFT first reports a match. Audio frames are aligned on the
@@ -159,14 +173,17 @@ function estimateOnset(history,sampleRate,hz){
 }
 class ToneGate{
  constructor(){this.reset();}
- reset(){this.first=null;this.last=null;this.previous=null;this.goodMs=0;this.count=0;this.wasMatch=false;}
- update(match,now,findOnset){
+ reset(){this.first=null;this.last=null;this.previous=null;this.goodMs=0;this.count=0;this.wasMatch=false;this.referenceHz=null;}
+ update(result,now,findOnset){
+  const {match,peakHz}=result;
   if(this.previous!==null&&now-this.previous>MAX_GAP_MS)this.reset();
   if(this.last!==null&&now-this.last>MAX_GAP_MS)this.reset();
+  // A new frequency must earn its own full confirmation period.
+  if(match&&this.referenceHz!==null&&Math.abs(peakHz-this.referenceHz)>FREQUENCY_STABILITY_HZ)this.reset();
   const delta=this.previous===null?0:now-this.previous;
   this.previous=now;
   if(!match){this.wasMatch=false;return null;}
-  if(this.first===null){const estimated=findOnset?.();this.first=Number.isFinite(estimated)?Math.min(now,Math.max(now-ONSET_HISTORY_MS,estimated)):now;}
+  if(this.first===null){this.referenceHz=peakHz;const estimated=findOnset?.();this.first=Number.isFinite(estimated)?Math.min(now,Math.max(now-ONSET_HISTORY_MS,estimated)):now;}
   if(this.wasMatch)this.goodMs+=Math.min(delta,60);
   this.wasMatch=true;this.last=now;this.count++;
   return this.goodMs>=MIN_TONE_MS&&this.count>=8?this.first:null;
@@ -189,29 +206,22 @@ async function arm(){
   await audioReady;
   if(token!==requestId){acquired.getTracks().forEach(t=>t.stop());return;}
   stream=acquired;if(audio.state!=='running')await audio.resume();if(token!==requestId){acquired.getTracks().forEach(t=>t.stop());return;}if(audio.state!=='running')throw new Error('Audio interrupted. Press ARM again.');source=audio.createMediaStreamSource(stream);analyser=audio.createAnalyser();analyser.fftSize=FFT_SIZE;analyser.smoothingTimeConstant=0;source.connect(analyser);micSink=audio.createGain();micSink.gain.value=0;analyser.connect(micSink);micSink.connect(audio.destination);
-  const bins=new Float32Array(analyser.frequencyBinCount),gates=START_FREQUENCIES_HZ.map(()=>new ToneGate());const history=[];let lastMicUpdate=0,peakHold=null;state='armed';render();
+  const bins=new Float32Array(analyser.frequencyBinCount),gate=new ToneGate();const history=[];let lastMicUpdate=0,peakHold=null;state='armed';render();
   for(const track of stream.getAudioTracks())track.addEventListener('ended',()=>{if(token===requestId&&state==='armed'){cancel();setError('Microphone disconnected. Press ARM to reconnect.');}});
   monitor=setInterval(()=>{
    if(token!==requestId||state!=='armed')return;
-   if(document.hidden||audio.state!=='running'||stream.getAudioTracks().some(t=>t.muted||t.readyState!=='live')){gates.forEach(gate=>gate.reset());history.length=0;$('mic').textContent='MIC INTERRUPTED · check permissions';return;}
+   if(document.hidden||audio.state!=='running'||stream.getAudioTracks().some(t=>t.muted||t.readyState!=='live')){gate.reset();history.length=0;$('mic').textContent='MIC INTERRUPTED · check permissions';return;}
    analyser.getFloatFrequencyData(bins);
    const samples=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(samples);
    const endFrame=Math.round(audio.currentTime*audio.sampleRate),now=performance.now();
    history.push({samples,endFrame,at:now});
    while(history.length>1&&history[0].endFrame<endFrame-audio.sampleRate*ONSET_HISTORY_MS/1000)history.shift();
    while(history.length>12)history.shift();
-   // Each accepted frequency has its own duration gate.
-   const results=START_FREQUENCIES_HZ.map((hz,i)=>{
-    const result=classifySpectrum(bins,audio.sampleRate,analyser.fftSize,hz);
-    const gate=gates[i],onset=gate.update(result.match,now,()=>estimateOnset(history,audio.sampleRate,result.peakHz));
-    return {...result,goodMs:gate.goodMs,onset};
-   });
-   const triggered=results.filter(r=>r.onset!==null).sort((a,b)=>a.onset-b.onset||b.level-a.level)[0];
-   const result=triggered||results.reduce((best,r)=>!best||Number(r.match)>Number(best.match)||(r.match===best.match&&r.level>best.level)?r:best,null);
-   if(!result)return;
-   const onset=triggered?triggered.onset:null;
+   const result=classifySpectrum(bins,audio.sampleRate,analyser.fftSize);
+   const onset=gate.update(result,now,()=>estimateOnset(history,audio.sampleRate,result.peakHz));
+   result.goodMs=gate.goodMs;
    if(Number.isFinite(result.level)&&(!peakHold||now-peakHold.at>2500||result.level>peakHold.level))peakHold={...result,at:now};
-   if(now-lastMicUpdate>100){const db=x=>Number.isFinite(x)?Math.round(x):'—';$('mic').textContent=`MIC ON · ${result.reason} | ${result.peakHz} Hz · ${db(result.level)} dBFS · contrast ${db(result.snr)} dB · ${Math.round(result.goodMs)} ms${peakHold?` | Recent peak: ${peakHold.peakHz} Hz / ${db(peakHold.level)} dBFS`:''}`;lastMicUpdate=now;}
+   if(now-lastMicUpdate>100){const db=x=>Number.isFinite(x)?Math.round(x):'—';$('mic').textContent=`MIC ON · ${result.reason} | ${Math.round(result.peakHz)} Hz · ${db(result.level)} dBFS · contrast ${db(result.snr)} dB · tone ${Math.round(result.purity*100)}% · ${Math.round(result.goodMs)} ms${peakHold?` | Recent peak: ${Math.round(peakHold.peakHz)} Hz / ${db(peakHold.level)} dBFS`:''}`;lastMicUpdate=now;}
    if(onset!==null)beginCountdown(onset);
   },30);
  }catch(e){if(acquired)acquired.getTracks().forEach(t=>t.stop());if(token!==requestId)return;cancel();setError(e.name==='NotAllowedError'?'Microphone permission denied. Allow access in Safari settings and press ARM again.':(e.message||'Unable to access the microphone.'));}
