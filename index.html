@@ -15,7 +15,7 @@ main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-c
 </head>
 <body data-state="ready">
 <main>
-<header><h1>BEEP TIMER</h1><small>V1.0</small></header>
+<header><h1>BEEP TIMER</h1><small>V1.1</small></header>
 <section class="display" aria-label="Countdown">
 <div id="status" role="status">READY</div>
 <div id="clock" role="timer" aria-live="off">01:30</div>
@@ -51,7 +51,7 @@ function render(){
  $('progress').max=duration;$('progress').value=remaining;
  const names={ready:'READY',arming:'REQUESTING MICROPHONE',armed:'ARMED · LISTENING',starting:'STARTING',running:'RUNNING',stopped:'STOPPED',finished:'TIME UP'};
  $('status').textContent=names[state];
- const hints={ready:'Choose a duration and press ARM to listen, or START for manual timing.',arming:'Allow microphone access when prompted.',armed:'Waiting for the external start tone.',starting:'Preparing audio…',running:'Countdown in progress.',stopped:'Press START to begin again, or ARM to wait for a new signal.',finished:'Round complete. Press ARM or START for the next round.'};
+ const hints={ready:'Choose a duration and press ARM to listen, or START for manual timing.',arming:'Allow microphone access when prompted.',armed:'Waiting for the external start tone (2930–3130 Hz).',starting:'Preparing audio…',running:'Countdown in progress.',stopped:'Press START to begin again, or ARM to wait for a new signal.',finished:'Round complete. Press ARM or START for the next round.'};
  $('hint').textContent=hints[state];$('arm').textContent=['armed','arming'].includes(state)?'DISARM':'ARM';
  $('arm').disabled=state==='running'||state==='starting';$('start').disabled=state==='running'||state==='starting';$('stop').disabled=!['arming','armed','starting','running'].includes(state);
  document.querySelectorAll('#presets button').forEach(b=>{b.disabled=state==='running'||busy();const selected=b.id==='custom'?custom:!custom&&Number(b.dataset.duration)===duration;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
@@ -67,14 +67,19 @@ function closeMic(){if(monitor!==null)clearInterval(monitor);monitor=null;if(sou
 function clearTicker(){if(ticker!==null)clearInterval(ticker);ticker=null;}
 function cancel(next='ready',restore=true){++requestId;clearTicker();closeMic();silence();releaseWake();state=next;if(restore)remaining=duration;render();}
 // Recognition is local and is limited to a sustained external start tone.
-const START_HZ=2350,MIN_TONE_MS=750,TOLERANCE_HZ=80,FFT_SIZE=4096;
+const START_HZ=3030,MIN_TONE_MS=750,TOLERANCE_HZ=100,FFT_SIZE=4096;
 function classifySpectrum(bins,sampleRate,fftSize){
- const step=sampleRate/fftSize,lo=Math.max(1,Math.ceil((START_HZ-TOLERANCE_HZ)/step)),hi=Math.min(bins.length-2,Math.floor((START_HZ+TOLERANCE_HZ)/step));
+ const step=sampleRate/fftSize,guard=TOLERANCE_HZ+80;
+ const lo=Math.max(1,Math.floor((START_HZ-guard)/step)),hi=Math.min(bins.length-2,Math.ceil((START_HZ+guard)/step));
  let target=-Infinity,peakIndex=lo,other=-Infinity;
  for(let i=lo;i<=hi;i++)if(bins[i]>target){target=bins[i];peakIndex=i;}
+ // Estimate the peak between FFT bins, including immediately out-of-band tones.
+ const left=bins[peakIndex-1],right=bins[peakIndex+1],denom=left-2*target+right;
+ const offset=Number.isFinite(denom)&&denom<0?Math.max(-0.5,Math.min(0.5,0.5*(left-right)/denom)):0;
+ const peakHz=(peakIndex+offset)*step;
  const a=Math.max(1,Math.ceil(350/step)),b=Math.min(bins.length-1,Math.floor(6500/step));
- for(let i=a;i<=b;i++)if(Math.abs(i*step-START_HZ)>160&&bins[i]>other)other=bins[i];
- return {match:target>=-66&&target-other>=8,peakHz:Math.round(peakIndex*step),level:target};
+ for(let i=a;i<=b;i++)if(Math.abs(i*step-START_HZ)>guard&&bins[i]>other)other=bins[i];
+ return {match:Math.abs(peakHz-START_HZ)<=TOLERANCE_HZ&&target>=-66&&target-other>=8,peakHz:Math.round(peakHz),level:target};
 }
 class ToneGate{
  constructor(){this.reset();}
