@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="theme-color" content="#101114">
+<title>Beep Timer</title>
+<style>
+:root{color-scheme:dark; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:#101114;color:#f5f5f5;font-synthesis:none}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding: max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
+main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}h1{font-size:15px;letter-spacing:.22em;margin:0}small,.muted{color:#999da6}header small{font-size:11px;letter-spacing:.1em}.display{padding:22px 0 28px;text-align:center}#status{font-size:13px;font-weight:700;letter-spacing:.15em;color:#a9adb7;display:flex;justify-content:center;align-items:center;gap:8px}#status:before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor}body[data-state=armed] #status{color:#ffbd55}body[data-state=running] #status{color:#5fd18e}body[data-state=finished] #status{color:#ff6969}#clock{font-size:clamp(58px,22vw,116px);line-height:1.15;letter-spacing:-.065em;font-weight:750;font-variant-numeric:tabular-nums;margin:14px 0 20px;white-space:nowrap}#clock.warning{color:#ff6767}progress{width:100%;height:5px;appearance:none;-webkit-appearance:none;border:0;display:block;background:#2c2e35;border-radius:12px;overflow:hidden}progress::-webkit-progress-bar{background:#2c2e35;border-radius:12px}progress::-webkit-progress-value{background:#b9beca;border-radius:12px}progress::-moz-progress-bar{background:#b9beca}body[data-state=running] progress::-webkit-progress-value{background:#5fd18e}.label{display:block;font-size:11px;letter-spacing:.14em;font-weight:700;color:#a9adb7;margin:0 0 9px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}button,input{font:inherit;color:inherit;border:1px solid #343740;border-radius:12px;background:#22242a;min-height:54px}button{cursor:pointer;touch-action:manipulation;font-size:14px;font-weight:700;padding:10px 4px}button:active:not(:disabled){transform:scale(.98)}button:disabled{opacity:.35;cursor:default}button.selected{border-color:#c3c7d2;background:#363943}button:focus-visible,input:focus-visible{outline:2px solid #aabfff;outline-offset:3px}#customRow{margin-top:10px;display:flex;align-items:center;gap:12px}#customRow[hidden]{display:none}#customTime{width:100%;padding:10px 14px;min-width:0;font-size:18px}#arm{width:100%;margin-top:18px;min-height:64px;border-color:#a76a22;background:#5a3a18;color:#ffe0aa;letter-spacing:.12em}body[data-state=armed] #arm{background:#f6b64d;color:#241707;border-color:#f6b64d}.controls{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:10px}.controls button{min-height:60px}#start{background:#1d6240;border-color:#327f54;color:#e0ffeb}#stop{background:#57282c;border-color:#823e45;color:#ffe2e2}.info{min-height:46px;margin:14px 0 0;text-align:center;color:#a9adb7;font-size:13px;line-height:1.5}#error{color:#ff9c9c;overflow-wrap:anywhere}#mic{font-size:12px;margin:0 0 14px;min-height:18px;color:#999da6}footer{text-align:center;font-size:11px;color:#777c86;margin-top:12px}button,input{user-select:none}input{user-select:auto}
+</style>
+</head>
+<body data-state="ready">
+<main>
+<header><h1>BEEP TIMER</h1><small>V1.0</small></header>
+<section class="display" aria-label="Countdown">
+<div id="status" role="status">READY</div>
+<div id="clock" role="timer" aria-live="off">01:30</div>
+<progress id="progress" max="90" value="90" aria-label="Time remaining"></progress>
+</section>
+<label class="label">DURATION · SECONDS</label>
+<div class="grid" id="presets">
+<button type="button" data-duration="60">60</button><button type="button" data-duration="90">90</button><button type="button" data-duration="120">120</button><button type="button" id="custom">CUSTOM</button>
+</div>
+<div id="customRow" hidden><label for="customTime" class="muted">Seconds</label><input id="customTime" type="number" inputmode="numeric" min="1" max="86400" step="1" value="90"></div>
+<button type="button" id="arm">ARM</button>
+<div class="controls"><button type="button" id="start">START</button><button type="button" id="stop">STOP</button><button type="button" id="reset">RESET</button></div>
+<div class="info"><div id="hint">Choose a duration and press ARM to listen, or START for manual timing.</div><div id="error" role="alert"></div></div>
+<div id="mic" aria-live="off" style="text-align:center">MIC OFF</div>
+<footer>Local audio processing · No recordings or uploads</footer>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const presets=[60,90,120];
+const clampDuration=n=>Math.max(1,Math.min(86400,Math.round(n)));
+function loadSettings(){try{const v=JSON.parse(localStorage.getItem('beepTimer.v1'));if(v&&Number.isFinite(v.duration)&&v.duration>=1&&v.duration<=86400)return {duration:clampDuration(v.duration),custom:!!v.custom};}catch{}return {duration:90,custom:false};}
+let {duration,custom}=loadSettings();
+let remaining=duration,state='ready',deadline=0,ticker=null,audio=null,stream=null,source=null,analyser=null,monitor=null,wakeLock=null,wakePending=false,requestId=0;
+let activeTones=new Set(),lastDisplayed=remaining;
+const save=()=>{try{localStorage.setItem('beepTimer.v1',JSON.stringify({duration,custom}));}catch{}};
+const busy=()=>state==='arming'||state==='starting';
+const needsWake=()=>['arming','armed','starting','running'].includes(state)&&!document.hidden;
+function formatTime(n){const h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;const pad=x=>String(x).padStart(2,'0');return h?`${h}:${pad(m)}:${pad(s)}`:`${pad(m)}:${pad(s)}`;}
+function setError(msg=''){$('error').textContent=msg;}
+function render(){
+ document.body.dataset.state=state;$('clock').textContent=formatTime(remaining);$('clock').classList.toggle('warning',remaining<=10&&(state==='running'||state==='finished'));
+ $('progress').max=duration;$('progress').value=remaining;
+ const names={ready:'READY',arming:'REQUESTING MICROPHONE',armed:'ARMED · LISTENING',starting:'STARTING',running:'RUNNING',stopped:'STOPPED',finished:'TIME UP'};
+ $('status').textContent=names[state];
+ const hints={ready:'Choose a duration and press ARM to listen, or START for manual timing.',arming:'Allow microphone access when prompted.',armed:'Waiting for the external start tone.',starting:'Preparing audio…',running:'Countdown in progress.',stopped:'Press START to begin again, or ARM to wait for a new signal.',finished:'Round complete. Press ARM or START for the next round.'};
+ $('hint').textContent=hints[state];$('arm').textContent=['armed','arming'].includes(state)?'DISARM':'ARM';
+ $('arm').disabled=state==='running'||state==='starting';$('start').disabled=state==='running'||state==='starting';$('stop').disabled=!['arming','armed','starting','running'].includes(state);
+ document.querySelectorAll('#presets button').forEach(b=>{b.disabled=state==='running'||busy();const selected=b.id==='custom'?custom:!custom&&Number(b.dataset.duration)===duration;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
+ $('customRow').hidden=!custom;$('customTime').disabled=state==='running'||busy();
+ if(state!=='armed')$('mic').textContent=state==='arming'?'MIC REQUESTED':'MIC OFF';
+}
+async function ensureAudio(){const AC=window.AudioContext||window.webkitAudioContext;if(!AC)throw new Error('Web Audio is unavailable.');if(!audio||audio.state==='closed')audio=new AC();if(audio.state!=='running')await audio.resume();if(audio.state!=='running')throw new Error('Audio is not active. Tap START or ARM again.');return audio;}
+function tone(hz=880,seconds=.085){if(!audio||audio.state!=='running')return;try{const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;osc.frequency.value=hz;gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(.22,t+.008);gain.gain.exponentialRampToValueAtTime(.001,t+seconds);osc.connect(gain);gain.connect(audio.destination);activeTones.add(osc);osc.onended=()=>{activeTones.delete(osc);osc.disconnect();gain.disconnect();};osc.start(t);osc.stop(t+seconds+.01);}catch{}}
+function silence(){for(const osc of activeTones){try{osc.stop();}catch{}}activeTones.clear();}
+async function keepAwake(){if(!needsWake()||wakeLock||wakePending||!navigator.wakeLock)return;wakePending=true;try{const lock=await navigator.wakeLock.request('screen');if(!needsWake()){await lock.release();return;}wakeLock=lock;lock.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null;});}catch{}finally{wakePending=false;}}
+function releaseWake(){const lock=wakeLock;wakeLock=null;if(lock)lock.release().catch(()=>{});}
+function closeMic(){if(monitor!==null)clearInterval(monitor);monitor=null;if(source){try{source.disconnect();}catch{}}if(analyser){try{analyser.disconnect();}catch{}}source=null;analyser=null;if(stream){for(const track of stream.getTracks())track.stop();}stream=null;}
+function clearTicker(){if(ticker!==null)clearInterval(ticker);ticker=null;}
+function cancel(next='ready',restore=true){++requestId;clearTicker();closeMic();silence();releaseWake();state=next;if(restore)remaining=duration;render();}
+// Recognition is local and is limited to a sustained external start tone.
+const START_HZ=2350,MIN_TONE_MS=750,TOLERANCE_HZ=80,FFT_SIZE=4096;
+function classifySpectrum(bins,sampleRate,fftSize){
+ const step=sampleRate/fftSize,lo=Math.max(1,Math.ceil((START_HZ-TOLERANCE_HZ)/step)),hi=Math.min(bins.length-2,Math.floor((START_HZ+TOLERANCE_HZ)/step));
+ let target=-Infinity,peakIndex=lo,other=-Infinity;
+ for(let i=lo;i<=hi;i++)if(bins[i]>target){target=bins[i];peakIndex=i;}
+ const a=Math.max(1,Math.ceil(350/step)),b=Math.min(bins.length-1,Math.floor(6500/step));
+ for(let i=a;i<=b;i++)if(Math.abs(i*step-START_HZ)>160&&bins[i]>other)other=bins[i];
+ return {match:target>=-66&&target-other>=8,peakHz:Math.round(peakIndex*step),level:target};
+}
+class ToneGate{
+ constructor(){this.reset();}
+ reset(){this.first=null;this.last=null;this.count=0;}
+ update(match,now){if(this.last!==null&&now-this.last>110)this.reset();if(!match){this.reset();return null;}if(this.first===null)this.first=now;this.last=now;this.count++;return now-this.first>=MIN_TONE_MS&&this.count>=15?this.first:null;}
+}
+function cueFor(prev,next,total){if(next===prev)return null;if(next===0)return 'finish';if(next<=10)return 'final';if(Math.floor((total-next)/30)>Math.floor((total-prev)/30))return 'interval';return null;}
+function tick(){if(state!=='running')return;const next=Math.max(0,Math.ceil((deadline-performance.now())/1000));if(next===lastDisplayed)return;const cue=cueFor(lastDisplayed,next,duration);remaining=next;lastDisplayed=next;if(cue==='finish'){clearTicker();state='finished';tone(440,.65);releaseWake();}else if(cue==='final')tone(1100,.085);else if(cue==='interval')tone(880,.12);render();}
+function beginCountdown(onset=performance.now()){
+ ++requestId;closeMic();clearTicker();silence();setError();state='running';remaining=duration;lastDisplayed=duration;deadline=onset+duration*1000;render();keepAwake();ticker=setInterval(tick,35);tick();
+}
+async function manualStart(){if(state==='running'||state==='starting')return;const token=++requestId;closeMic();silence();setError();state='starting';render();keepAwake();try{await ensureAudio();if(token!==requestId)return;beginCountdown();}catch(e){if(token!==requestId)return;cancel();setError(e.message||'Unable to enable audio.');}}
+async function arm(){
+ if(['armed','arming'].includes(state)){cancel();setError();return;}if(state==='running'||state==='starting')return;
+ if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){setError('Microphone access requires HTTPS (or localhost) and a supported browser.');return;}
+ const token=++requestId;closeMic();silence();remaining=duration;state='arming';setError();render();keepAwake();let acquired=null;
+ try{
+  // Both calls are initiated directly by the user's tap.
+  const audioReady=ensureAudio();audioReady.catch(()=>{});
+  acquired=await navigator.mediaDevices.getUserMedia({audio:{channelCount:{ideal:1},echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
+  await audioReady;
+  if(token!==requestId){acquired.getTracks().forEach(t=>t.stop());return;}
+  stream=acquired;source=audio.createMediaStreamSource(stream);analyser=audio.createAnalyser();analyser.fftSize=FFT_SIZE;analyser.smoothingTimeConstant=0;source.connect(analyser);
+  const bins=new Float32Array(analyser.frequencyBinCount),gate=new ToneGate();let lastMicUpdate=0;state='armed';render();
+  for(const track of stream.getAudioTracks())track.addEventListener('ended',()=>{if(token===requestId&&state==='armed'){cancel();setError('Microphone disconnected. Press ARM to reconnect.');}});
+  monitor=setInterval(()=>{
+   if(token!==requestId||state!=='armed')return;
+   if(document.hidden||audio.state!=='running'||stream.getAudioTracks().some(t=>t.muted||t.readyState!=='live')){gate.reset();$('mic').textContent='MIC INTERRUPTED · check permissions';return;}
+   analyser.getFloatFrequencyData(bins);const result=classifySpectrum(bins,audio.sampleRate,analyser.fftSize),now=performance.now();const onset=gate.update(result.match,now);
+   if(now-lastMicUpdate>150){$('mic').textContent=result.match?'MIC ON · TONE DETECTED':'MIC ON · LISTENING';lastMicUpdate=now;}
+   if(onset!==null)beginCountdown(onset);
+  },30);
+ }catch(e){if(acquired)acquired.getTracks().forEach(t=>t.stop());if(token!==requestId)return;cancel();setError(e.name==='NotAllowedError'?'Microphone permission denied. Allow access in Safari settings and press ARM again.':(e.message||'Unable to access the microphone.'));}
+}
+function applyDuration(value,isCustom){if(state==='running'||busy()||!Number.isFinite(value)||value<1)return;duration=clampDuration(value);custom=isCustom;remaining=duration;if(state==='finished'||state==='stopped')state='ready';$('customTime').value=duration;save();setError();render();}
+document.querySelectorAll('[data-duration]').forEach(b=>b.onclick=()=>applyDuration(Number(b.dataset.duration),false));
+$('custom').onclick=()=>{if(state==='running'||busy())return;custom=true;$('customTime').value=duration;save();render();$('customTime').focus();$('customTime').select();};
+$('customTime').addEventListener('change',()=>{const n=Number($('customTime').value);if(!Number.isFinite(n)||n<1){$('customTime').value=duration;return;}applyDuration(n,true);});
+$('arm').onclick=arm;$('start').onclick=manualStart;
+$('stop').onclick=()=>{if(state==='running'){remaining=Math.max(0,Math.ceil((deadline-performance.now())/1000));cancel(remaining===0?'finished':'stopped',false);}else cancel();setError();};
+$('reset').onclick=()=>{cancel();setError();};
+document.addEventListener('visibilitychange',()=>{if(document.hidden){if(state==='armed'||state==='arming'){cancel();setError('Listening stopped because the app went into the background. Press ARM again.');}releaseWake();}else{if(state==='running'){tick();if(audio&&audio.state!=='running')audio.resume().catch(()=>setError('Audio interrupted.'));}keepAwake();}});
+window.addEventListener('pagehide',()=>{cancel();});
+$('customTime').value=duration;render();
+</script>
+</body>
+</html>
