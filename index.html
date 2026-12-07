@@ -86,7 +86,7 @@ function render(){
  $('progress').max=duration;$('progress').value=remaining;
  const names={ready:'READY',arming:'REQUESTING MICROPHONE',armed:'ARMED · LISTENING',starting:'STARTING',running:'RUNNING',stopped:'STOPPED',finished:'TIME UP'};
  $('status').textContent=names[state];
- const hints={ready:'Choose a duration and press ARM to listen, or START for manual timing.',arming:'Allow microphone access when prompted.',armed:`Waiting for an external start tone (${MIN_FREQUENCY_HZ}–${MAX_FREQUENCY_HZ} Hz · stable tone). Live microphone diagnostics below.`,starting:'Preparing audio…',running:'Countdown in progress.',stopped:'Press START to begin again, or ARM to wait for a new signal.',finished:'Round complete. Automatically resetting in 2 seconds.'};
+ const hints={ready:'Choose a duration and press ARM to listen, or START for manual timing.',arming:'Allow microphone access when prompted.',armed:`Waiting for an external start tone (${MIN_FREQUENCY_HZ}–${MAX_FREQUENCY_HZ} Hz · single stable tone ±${FREQUENCY_STABILITY_HZ} Hz). Live microphone diagnostics below.`,starting:'Preparing audio…',running:'Countdown in progress.',stopped:'Press START to begin again, or ARM to wait for a new signal.',finished:'Round complete. Automatically resetting in 2 seconds.'};
  $('hint').textContent=hints[state];$('arm').textContent=['armed','arming'].includes(state)?'DISARM':'ARM';
  $('arm').disabled=state==='running'||state==='starting';$('start').disabled=state==='running'||state==='starting';$('stop').disabled=!['arming','armed','starting','running'].includes(state);
  document.querySelectorAll('#presets button').forEach(b=>{b.disabled=state==='running'||busy();const selected=b.id==='custom'?custom:!custom&&Number(b.dataset.duration)===duration;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
@@ -131,11 +131,15 @@ function scheduleAutoReset(){clearAutoReset();const token=requestId;autoResetTim
 function cancel(next='ready',restore=true){recoveryMessage='';resetRecoveryBudget();clearAutoReset();++requestId;clearTicker();closeMic();silence();setAudioMode('playback');state=next;if(restore)remaining=duration;render();}
 // Universal tone detector: configure the accepted band and stability here.
 const MIN_FREQUENCY_HZ=300,MAX_FREQUENCY_HZ=5000;
-const FREQUENCY_STABILITY_HZ=100,MIN_TONE_MS=400,MAX_GAP_MS=120;
-const FFT_SIZE=4096,MIN_LEVEL_DB=-85,MIN_LOCAL_SNR_DB=10;
-// At least this fraction of in-band spectral energy must be concentrated
-// around the strongest peak. This rejects noise and comparable competing tones.
-const MIN_TONE_ENERGY_RATIO=0.55;
+const FREQUENCY_STABILITY_HZ=10,MIN_TONE_MS=400,MAX_GAP_MS=30;
+const MIC_POLL_MS=15,MAX_OBSERVATION_GAP_MS=45;
+// Reject pitch changes and interrupted syllables without narrowing the search band.
+const MAX_FRAME_DRIFT_HZ=10,MAX_TONE_SPAN_HZ=20,MIN_TONE_DUTY=0.95;
+const FFT_SIZE=4096,MIN_LEVEL_DB=-85,MIN_LOCAL_SNR_DB=20;
+// Measure energy over a wider audible band, not only the trigger band:
+// speech fundamentals and harmonics outside the trigger band still count.
+const MIN_TONE_ENERGY_RATIO=0.85;
+const PURITY_MIN_HZ=80,PURITY_MAX_HZ=12000;
 function classifySpectrum(bins,sampleRate,fftSize){
  const step=sampleRate/fftSize;
  // Search a few bins beyond the edges, then test the interpolated frequency.
@@ -153,8 +157,10 @@ function classifySpectrum(bins,sampleRate,fftSize){
  const noise=floor.length?floor[Math.floor(floor.length/2)]:-140;
  const snr=target-noise;
  let total=0,tonal=0;
- const radius=Math.max(45,3*step);
- for(let i=lo;i<=hi;i++){
+ const radius=Math.max(25,3*step);
+ const energyLo=Math.max(1,Math.ceil(PURITY_MIN_HZ/step));
+ const energyHi=Math.min(bins.length-1,Math.floor(PURITY_MAX_HZ/step));
+ for(let i=energyLo;i<=energyHi;i++){
   const energy=Number.isFinite(bins[i])?Math.pow(10,(bins[i]-target)/10):0;
   total+=energy;if(Math.abs(i*step-peakHz)<=radius)tonal+=energy;
  }
@@ -203,20 +209,29 @@ function estimateOnset(history,sampleRate,hz){
 }
 class ToneGate{
  constructor(){this.reset();}
- reset(){this.first=null;this.last=null;this.previous=null;this.goodMs=0;this.count=0;this.wasMatch=false;this.referenceHz=null;}
+ reset(){this.first=null;this.observedAt=null;this.last=null;this.previous=null;this.goodMs=0;this.count=0;this.wasMatch=false;this.referenceHz=null;this.lastHz=null;this.minHz=null;this.maxHz=null;}
  update(result,now,findOnset){
   const {match,peakHz}=result;
-  if(this.previous!==null&&now-this.previous>MAX_GAP_MS)this.reset();
-  if(this.last!==null&&now-this.last>MAX_GAP_MS)this.reset();
+  // A delayed JS poll is not the same as a measured interruption.
+  // Never bridge a long observation gap; only tolerate short scheduler jitter
+  // between two matching observations, not across a known non-matching frame.
+  if(this.previous!==null&&now-this.previous>MAX_OBSERVATION_GAP_MS)this.reset();
+  if(this.last!==null&&(!this.wasMatch||!match)&&now-this.last>MAX_GAP_MS)this.reset();
   // A new frequency must earn its own full confirmation period.
-  if(match&&this.referenceHz!==null&&Math.abs(peakHz-this.referenceHz)>FREQUENCY_STABILITY_HZ)this.reset();
+  if(match&&this.referenceHz!==null&&(
+   Math.abs(peakHz-this.referenceHz)>FREQUENCY_STABILITY_HZ||
+   Math.abs(peakHz-this.lastHz)>MAX_FRAME_DRIFT_HZ||
+   Math.max(this.maxHz,peakHz)-Math.min(this.minHz,peakHz)>MAX_TONE_SPAN_HZ
+  )){this.reset();result.reason='UNSTABLE FREQUENCY';}
   const delta=this.previous===null?0:now-this.previous;
   this.previous=now;
   if(!match){this.wasMatch=false;return null;}
-  if(this.first===null){this.referenceHz=peakHz;const estimated=findOnset?.();this.first=Number.isFinite(estimated)?Math.min(now,Math.max(now-ONSET_HISTORY_MS,estimated)):now;}
-  if(this.wasMatch)this.goodMs+=Math.min(delta,60);
+  if(this.first===null){this.observedAt=now;this.referenceHz=peakHz;this.minHz=peakHz;this.maxHz=peakHz;const estimated=findOnset?.();this.first=Number.isFinite(estimated)?Math.min(now,Math.max(now-ONSET_HISTORY_MS,estimated)):now;}
+  this.minHz=Math.min(this.minHz,peakHz);this.maxHz=Math.max(this.maxHz,peakHz);this.lastHz=peakHz;
+  if(this.wasMatch)this.goodMs+=Math.min(delta,MAX_GAP_MS);
   this.wasMatch=true;this.last=now;this.count++;
-  return this.goodMs>=MIN_TONE_MS&&this.count>=8?this.first:null;
+  const duty=this.goodMs/Math.max(1,now-this.observedAt);
+  return this.goodMs>=MIN_TONE_MS&&this.count>=15&&duty>=MIN_TONE_DUTY?this.first:null;
  }
 }
 function cueFor(prev,next,total){if(next===prev)return null;if(next===0)return 'finish';if(next<=10)return 'final';if(Math.floor((total-next)/30)>Math.floor((total-prev)/30))return 'interval';return null;}
@@ -241,15 +256,18 @@ async function arm(){
 function attachMic(token){
  resetHealth();
  source=audio.createMediaStreamSource(stream);analyser=audio.createAnalyser();analyser.fftSize=FFT_SIZE;analyser.smoothingTimeConstant=0;source.connect(analyser);micSink=audio.createGain();micSink.gain.value=0;analyser.connect(micSink);micSink.connect(audio.destination);
-  const bins=new Float32Array(analyser.frequencyBinCount),gate=new ToneGate();const history=[];let lastMicUpdate=0,peakHold=null;state='armed';render();
+  const bins=new Float32Array(analyser.frequencyBinCount),gate=new ToneGate();const history=[];let lastMicUpdate=0,peakHold=null,lastFrame=null;state='armed';render();
   // Track health is evaluated by the watchdog, including ended and muted tracks.
   monitor=setInterval(()=>{
    if(token!==requestId||state!=='armed'||recoveryJob)return;
-   if(performance.now()<ignoreMicUntil){gate.reset();history.length=0;$('mic').textContent='MIC ON · TEST SOUND GUARD';return;}
-   if(document.hidden||audio.state!=='running'||!stream||stream.getAudioTracks().some(t=>t.muted||t.readyState!=='live')){gate.reset();history.length=0;$('mic').textContent='MIC INTERRUPTED · check permissions';return;}
+   if(performance.now()<ignoreMicUntil){gate.reset();history.length=0;lastFrame=null;$('mic').textContent='MIC ON · TEST SOUND GUARD';return;}
+   if(document.hidden||audio.state!=='running'||!stream||stream.getAudioTracks().some(t=>t.muted||t.readyState!=='live')){gate.reset();history.length=0;lastFrame=null;$('mic').textContent='MIC INTERRUPTED · check permissions';return;}
    analyser.getFloatFrequencyData(bins);
    const samples=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(samples);
    const endFrame=Math.round(audio.currentTime*audio.sampleRate),now=performance.now();
+   // Do not count the same audio frame twice if the capture clock stalls.
+   if(lastFrame!==null&&endFrame<=lastFrame)return;
+   lastFrame=endFrame;
    // A long run of exactly-zero PCM may indicate a stalled capture path.
    if(samples.every(x=>x===0)){if(micZeroSince===null)micZeroSince=now;}else micZeroSince=null;
    history.push({samples,endFrame,at:now});
@@ -261,7 +279,7 @@ function attachMic(token){
    if(Number.isFinite(result.level)&&(!peakHold||now-peakHold.at>2500||result.level>peakHold.level))peakHold={...result,at:now};
    if(now-lastMicUpdate>100){const db=x=>Number.isFinite(x)?Math.round(x):'—';$('mic').textContent=`MIC ON · ${result.reason} | ${Math.round(result.peakHz)} Hz · ${db(result.level)} dBFS · contrast ${db(result.snr)} dB · tone ${Math.round(result.purity*100)}% · ${Math.round(result.goodMs)} ms${peakHold?` | Recent peak: ${Math.round(peakHold.peakHz)} Hz / ${db(peakHold.level)} dBFS`:''}`;lastMicUpdate=now;}
    if(onset!==null)beginCountdown(onset);
-  },30);
+  },MIC_POLL_MS);
 }
 function micTracksLive(){const tracks=stream?.getAudioTracks()||[];return tracks.length>0&&tracks.every(t=>t.readyState==='live'&&!t.muted&&t.enabled);}
 function audioProblem(now){
