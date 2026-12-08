@@ -108,6 +108,8 @@ body[data-state="arming"] .dial-fill{stroke:#77777e;filter:none}
 @media(max-height:750px){header{margin-bottom:6px}.display{margin-bottom:8px}#mic{margin:8px 0;gap:6px}#arm{margin:0}.info{margin-top:5px}}
 
 #learnSignal{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:7px;font-size:12px;letter-spacing:.015em;background:#111113;border-color:#54545a}#learnSignal svg,#profileCount{color:var(--amber)}
+
+.designer-credit{text-align:center;margin:14px 0 2px;font-size:11px;line-height:1.5;color:#a4a4aa}.designer-credit a{color:inherit;font-weight:700;text-decoration:none}.designer-credit a:hover,.designer-credit a:focus-visible{text-decoration:underline}
 </style>
 </head>
 <body data-state="ready">
@@ -138,6 +140,7 @@ body[data-state="arming"] .dial-fill{stroke:#77777e;filter:none}
 <button type="button" id="learnSignal"><svg class="test-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M7.5 6v12M12 3v18M16.5 6v12M21 10v4"/></svg>LEARN SIGNAL <span id="profileCount">(0)</span></button>
 <div id="audioStatus" aria-live="off">AUDIO NOT INITIALIZED</div>
 <div class="info"><div id="status" role="status">READY</div><div id="hint"></div><div id="error" role="alert"></div></div>
+<footer class="designer-credit">Designed by <a href="https://www.instagram.com/range.rabbit" target="_blank" rel="noopener noreferrer"><strong>RangeRabbit</strong></a></footer>
 </main>
 <script src="./signals.js?v=1.14"></script>
 <script>

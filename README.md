@@ -269,3 +269,7 @@ Web Audio API                            Web Audio API
 - Експорт / імпорт бібліотеки профілів для резервного копіювання.
 
 Roadmap описує можливі наступні зміни, а не функціональність поточного випуску.
+
+---
+
+Designed by [**RangeRabbit**](https://www.instagram.com/range.rabbit)
