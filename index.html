@@ -118,7 +118,7 @@ body[data-state="arming"] .dial-fill{stroke:#77777e;filter:none}
 <div id="clock" role="timer" aria-live="off">01:30</div>
 <button type="button" id="arm"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 6v6c0 4.7-3.6 7.6-9 10-5.4-2.4-9-5.3-9-10V6z"/></svg><span id="armLabel">ARM</span></button>
 <button type="button" id="start" data-action="start"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-symbol" d="M6 3.5 21 12 6 20.5Z"/><rect class="stop-symbol" x="5" y="5" width="14" height="14" rx="2"/></svg><span id="startLabel">START</span></button>
-<button type="button" id="reset" aria-label="Reset" title="Reset"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-7.8 4.5M12 3l-4-2m4 2-4 4"/></svg></button>
+<button type="button" id="reset" aria-label="Reset" title="Reset"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><g transform="rotate(45 12 12)"><path d="M4 4V10H10"/><path d="M4 10A8 8 0 1 1 5.4 17.2"/></g></svg></button>
 </div>
 </section>
 <div class="grid" id="presets">
@@ -133,7 +133,7 @@ body[data-state="arming"] .dial-fill{stroke:#77777e;filter:none}
 <div class="mic-checks"><div class="check-cell"><span class="metric-label">Level</span><div class="level-bars" id="levelBars" role="img" aria-label="No signal"><i style="height:5px"></i><i style="height:7px"></i><i style="height:9px"></i><i style="height:11px"></i><i style="height:14px"></i><i style="height:16px"></i></div></div><div class="check-cell"><span class="metric-label">Stability</span><span class="check-value" id="stabilityValue">—</span></div><div class="check-cell"><span class="metric-label">Purity</span><span class="check-value" id="purityValue">—</span></div></div></div>
 <div id="micReadings"><div class="reading"><span class="metric-label" id="frequencyLabel">Frequency</span><span class="metric-value" id="frequencyValue">—</span></div><div class="reading"><span class="metric-label">Signal level</span><span class="metric-value" id="signalValue">—</span></div><div class="spectrum"><canvas id="spectrum" width="240" height="72" aria-label="Microphone frequency spectrum"></canvas><div class="spectrum-axis"><span>300 Hz</span><span>5 kHz</span></div></div></div>
 </div>
-<button type="button" id="testSound"><svg class="test-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M20 10a8 8 0 0 0-13.7-5.6L4 7M4 14a8 8 0 0 0 13.7 5.6L20 17"/></svg><span id="testSoundLabel">TEST / RECONNECT AUDIO</span></button>
+<button type="button" id="testSound"><svg class="test-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9 A8.3 8.3 0 0 1 19 6.5 M20 15 A8.3 8.3 0 0 1 5 17.5"/><path d="M21.5 3 L21.5 10 L14.5 10 Z" fill="currentColor" stroke="none"/><path d="M2.5 21 L2.5 14 L9.5 14 Z" fill="currentColor" stroke="none"/></svg><span id="testSoundLabel">TEST / RECONNECT AUDIO</span></button>
 <div id="audioStatus" aria-live="off">AUDIO NOT INITIALIZED</div>
 <div class="info"><div id="status" role="status">READY</div><div id="hint"></div><div id="error" role="alert"></div></div>
 </main>
