@@ -13,7 +13,7 @@
 <style>
 :root{color-scheme:dark; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:#101114;color:#f5f5f5;font-synthesis:none}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}body{margin:0;min-height:100vh;min-height:100dvh;display:grid;place-items:center;padding: max(16px,env(safe-area-inset-top)) max(18px,env(safe-area-inset-right)) max(16px,env(safe-area-inset-bottom)) max(18px,env(safe-area-inset-left))}
-main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}h1{font-size:15px;letter-spacing:.22em;margin:0}small,.muted{color:#999da6}header small{font-size:11px;letter-spacing:.1em}.display{padding:22px 0 28px;text-align:center}#status{font-size:13px;font-weight:700;letter-spacing:.15em;color:#a9adb7;display:flex;justify-content:center;align-items:center;gap:8px}#status:before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor}body[data-state=armed] #status{color:#ffbd55}body[data-state=running] #status{color:#5fd18e}body[data-state=finished] #status{color:#ff6969}#clock{font-size:clamp(58px,22vw,116px);line-height:1.15;letter-spacing:-.065em;font-weight:750;font-variant-numeric:tabular-nums;margin:14px 0 20px;white-space:nowrap}#clock.warning{color:#ff6767}progress{width:100%;height:5px;appearance:none;-webkit-appearance:none;border:0;display:block;background:#2c2e35;border-radius:12px;overflow:hidden}progress::-webkit-progress-bar{background:#2c2e35;border-radius:12px}progress::-webkit-progress-value{background:#b9beca;border-radius:12px}progress::-moz-progress-bar{background:#b9beca}body[data-state=running] progress::-webkit-progress-value{background:#5fd18e}.label{display:block;font-size:11px;letter-spacing:.14em;font-weight:700;color:#a9adb7;margin:0 0 9px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}button,input{font:inherit;color:inherit;border:1px solid #343740;border-radius:12px;background:#22242a;min-height:54px}button{cursor:pointer;touch-action:manipulation;font-size:14px;font-weight:700;padding:10px 4px}button:active:not(:disabled){transform:scale(.98)}button:disabled{opacity:.35;cursor:default}button.selected{border-color:#c3c7d2;background:#363943}button:focus-visible,input:focus-visible{outline:2px solid #aabfff;outline-offset:3px}#customRow{margin-top:10px;display:flex;align-items:center;gap:12px}#customRow[hidden]{display:none}#customTime{width:100%;padding:10px 14px;min-width:0;font-size:18px}#arm{width:100%;margin-top:18px;min-height:64px;border-color:#a76a22;background:#5a3a18;color:#ffe0aa;letter-spacing:.12em}body[data-state=armed] #arm{background:#f6b64d;color:#241707;border-color:#f6b64d}.controls{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:10px}.controls button{min-height:60px}#start{background:#1d6240;border-color:#327f54;color:#e0ffeb}#stop{background:#57282c;border-color:#823e45;color:#ffe2e2}.info{min-height:46px;margin:14px 0 0;text-align:center;color:#a9adb7;font-size:13px;line-height:1.5}#error{color:#ff9c9c;overflow-wrap:anywhere}#mic{font-size:12px;margin:0 0 14px;min-height:18px;color:#999da6}.frequency-link{display:block;text-align:center;color:#aabfff;font-size:13px;font-weight:600;margin-top:16px;padding:10px;border:1px solid #343740;border-radius:12px;text-decoration:none}footer{text-align:center;font-size:11px;color:#777c86;margin-top:12px}button,input{user-select:none}input{user-select:auto}
+main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-content:space-between;margin-bottom:24px}h1{font-size:15px;letter-spacing:.22em;margin:0}small,.muted{color:#999da6}header small{font-size:11px;letter-spacing:.1em}.display{padding:22px 0 28px;text-align:center}#status{font-size:13px;font-weight:700;letter-spacing:.15em;color:#a9adb7;display:flex;justify-content:center;align-items:center;gap:8px}#status:before{content:'';width:9px;height:9px;border-radius:50%;background:currentColor}body[data-state=armed] #status{color:#ffbd55}body[data-state=running] #status{color:#5fd18e}body[data-state=finished] #status{color:#ff6969}#clock{font-size:clamp(58px,22vw,116px);line-height:1.15;letter-spacing:-.065em;font-weight:750;font-variant-numeric:tabular-nums;margin:14px 0 20px;white-space:nowrap}#clock.warning{color:#ff6767}progress{width:100%;height:5px;appearance:none;-webkit-appearance:none;border:0;display:block;background:#2c2e35;border-radius:12px;overflow:hidden}progress::-webkit-progress-bar{background:#2c2e35;border-radius:12px}progress::-webkit-progress-value{background:#b9beca;border-radius:12px}progress::-moz-progress-bar{background:#b9beca}body[data-state=running] progress::-webkit-progress-value{background:#5fd18e}.label{display:block;font-size:11px;letter-spacing:.14em;font-weight:700;color:#a9adb7;margin:0 0 9px}.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}button,input{font:inherit;color:inherit;border:1px solid #343740;border-radius:12px;background:#22242a;min-height:54px}button{cursor:pointer;touch-action:manipulation;font-size:14px;font-weight:700;padding:10px 4px}button:active:not(:disabled){transform:scale(.98)}button:disabled{opacity:.35;cursor:default}button.selected{border-color:#c3c7d2;background:#363943}button:focus-visible,input:focus-visible{outline:2px solid #aabfff;outline-offset:3px}#customRow{margin-top:10px;display:flex;align-items:center;gap:12px}#customRow[hidden]{display:none}#customTime{width:100%;padding:10px 14px;min-width:0;font-size:18px}#arm{width:100%;margin-top:18px;min-height:64px;border-color:#a76a22;background:#5a3a18;color:#ffe0aa;letter-spacing:.12em}body[data-state=armed] #arm{background:#f6b64d;color:#241707;border-color:#f6b64d}.controls{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:8px;margin-top:10px}.controls button{min-height:60px}#start{background:#1d6240;border-color:#327f54;color:#e0ffeb}#stop{background:#57282c;border-color:#823e45;color:#ffe2e2}.info{min-height:46px;margin:14px 0 0;text-align:center;color:#a9adb7;font-size:13px;line-height:1.5}#error{color:#ff9c9c;overflow-wrap:anywhere}#mic{font-size:12px;margin:0 0 14px;color:#999da6;text-align:center;min-width:0;font-variant-numeric:tabular-nums}#micStatus{height:18px;line-height:18px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#micReadings{height:18px;line-height:18px;white-space:nowrap;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;font-size:clamp(8px,2.3vw,11px);letter-spacing:-.015em}#micReadings::-webkit-scrollbar{display:none}#custom{font-size:12px;white-space:nowrap}.frequency-link{display:block;text-align:center;color:#aabfff;font-size:13px;font-weight:600;margin-top:16px;padding:10px;border:1px solid #343740;border-radius:12px;text-decoration:none}footer{text-align:center;font-size:11px;color:#777c86;margin-top:12px}button,input{user-select:none}input{user-select:auto}
 </style>
 </head>
 <body data-state="ready">
@@ -24,18 +24,16 @@ main{width:100%;max-width:480px}header{display:flex;align-items:center;justify-c
 <div id="clock" role="timer" aria-live="off">01:30</div>
 <progress id="progress" max="90" value="90" aria-label="Time remaining"></progress>
 </section>
-<label class="label">DURATION · SECONDS</label>
 <div class="grid" id="presets">
-<button type="button" data-duration="60">60</button><button type="button" data-duration="90">90</button><button type="button" data-duration="120">120</button><button type="button" id="custom">CUSTOM</button>
+<button type="button" data-duration="60">60s</button><button type="button" data-duration="90">90s</button><button type="button" data-duration="120">120s</button><button type="button" id="custom">CUSTOM (s)</button>
 </div>
 <div id="customRow" hidden><label for="customTime" class="muted">Seconds</label><input id="customTime" type="number" inputmode="numeric" min="1" max="86400" step="1" value="90"></div>
 <button type="button" id="arm">ARM</button>
 <div class="controls"><button type="button" id="start">START</button><button type="button" id="stop">STOP</button><button type="button" id="reset">RESET</button></div>
 <div class="info"><div id="hint">Choose a duration and press ARM to listen, or START for manual timing.</div><div id="error" role="alert"></div></div>
-<div id="mic" aria-live="off" style="text-align:center">MIC OFF</div>
+<div id="mic" aria-live="off"><div id="micStatus">MIC OFF</div><div id="micReadings" title="Frequency · level (dBFS) · C: contrast (dB) · T: tone purity (%) · detection time (ms) · P: recent peak (Hz/dBFS)"></div></div>
 <button type="button" id="testSound" style="width:100%;min-height:44px;margin-top:4px">TEST / RECONNECT AUDIO</button>
 <div id="audioStatus" style="text-align:center;color:#999da6;font-size:12px;margin-top:8px" aria-live="off">AUDIO NOT INITIALIZED</div>
-<footer>Local audio processing · No recordings or uploads</footer>
 </main>
 <script>
 'use strict';
@@ -81,6 +79,10 @@ let pageActive=true;
 const needsWake=()=>pageActive&&!document.hidden;
 function formatTime(n){const h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;const pad=x=>String(x).padStart(2,'0');return h?`${h}:${pad(m)}:${pad(s)}`:`${pad(m)}:${pad(s)}`;}
 function setError(msg=''){$('error').textContent=msg;}
+function setMicDisplay(status,readings=''){
+ $('micStatus').textContent=status;
+ $('micReadings').textContent=readings;
+}
 function render(){
  document.body.dataset.state=state;$('clock').textContent=formatTime(remaining);$('clock').classList.toggle('warning',remaining<=10&&(state==='running'||state==='finished'));
  $('progress').max=duration;$('progress').value=remaining;
@@ -91,7 +93,7 @@ function render(){
  $('arm').disabled=state==='running'||state==='starting';$('start').disabled=state==='running'||state==='starting';$('stop').disabled=!['arming','armed','starting','running'].includes(state);
  document.querySelectorAll('#presets button').forEach(b=>{b.disabled=state==='running'||busy();const selected=b.id==='custom'?custom:!custom&&Number(b.dataset.duration)===duration;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
  $('customRow').hidden=!custom;$('customTime').disabled=state==='running'||busy();
- if(state!=='armed')$('mic').textContent=state==='arming'?'MIC REQUESTED':'MIC OFF';
+ if(state!=='armed')setMicDisplay(state==='arming'?'MIC REQUESTED':'MIC OFF');
  $('testSound').disabled=busy()||!!recoveryJob;
  $('testSound').textContent=recoveryJob?'RECOVERING AUDIO…':'TEST / RECONNECT AUDIO';updateAudioStatus();
 }
@@ -270,12 +272,12 @@ async function arm(){
 function attachMic(token){
  resetHealth();
  source=audio.createMediaStreamSource(stream);analyser=audio.createAnalyser();analyser.fftSize=FFT_SIZE;analyser.smoothingTimeConstant=0;source.connect(analyser);micSink=audio.createGain();micSink.gain.value=0;analyser.connect(micSink);micSink.connect(audio.destination);
-  const bins=new Float32Array(analyser.frequencyBinCount),gate=new ToneGate();const history=[];let lastMicUpdate=0,peakHold=null,lastFrame=null;state='armed';render();
+  const bins=new Float32Array(analyser.frequencyBinCount),gate=new ToneGate();const history=[];let lastMicUpdate=0,peakHold=null,lastFrame=null;state='armed';render();setMicDisplay('MIC ON · LISTENING');
   // Track health is evaluated by the watchdog, including ended and muted tracks.
   monitor=setInterval(()=>{
    if(token!==requestId||state!=='armed'||recoveryJob)return;
-   if(performance.now()<ignoreMicUntil){gate.reset();history.length=0;lastFrame=null;$('mic').textContent='MIC ON · TEST SOUND GUARD';return;}
-   if(document.hidden||audio.state!=='running'||!stream||stream.getAudioTracks().some(t=>t.muted||t.readyState!=='live')){gate.reset();history.length=0;lastFrame=null;$('mic').textContent='MIC INTERRUPTED · check permissions';return;}
+   if(performance.now()<ignoreMicUntil){gate.reset();history.length=0;lastFrame=null;setMicDisplay('MIC ON · TEST SOUND GUARD');return;}
+   if(document.hidden||audio.state!=='running'||!stream||stream.getAudioTracks().some(t=>t.muted||t.readyState!=='live')){gate.reset();history.length=0;lastFrame=null;setMicDisplay('MIC INTERRUPTED · check permissions');return;}
    analyser.getFloatFrequencyData(bins);
    const samples=new Float32Array(analyser.fftSize);analyser.getFloatTimeDomainData(samples);
    const endFrame=Math.round(audio.currentTime*audio.sampleRate),now=performance.now();
@@ -291,7 +293,7 @@ function attachMic(token){
    const onset=gate.update(result,now,()=>estimateOnset(history,audio.sampleRate,result.peakHz));
    result.goodMs=gate.goodMs;
    if(Number.isFinite(result.level)&&(!peakHold||now-peakHold.at>2500||result.level>peakHold.level))peakHold={...result,at:now};
-   if(now-lastMicUpdate>100){const db=x=>Number.isFinite(x)?Math.round(x):'—';$('mic').textContent=`MIC ON · ${result.reason} | ${Math.round(result.peakHz)} Hz · ${db(result.level)} dBFS · contrast ${db(result.snr)} dB · tone ${Math.round(result.purity*100)}% · ${Math.round(result.goodMs)} ms${peakHold?` | Recent peak: ${Math.round(peakHold.peakHz)} Hz / ${db(peakHold.level)} dBFS`:''}`;lastMicUpdate=now;}
+   if(now-lastMicUpdate>100){const db=x=>Number.isFinite(x)?Math.round(x):'—';setMicDisplay(`MIC ON · ${result.reason}`,`${Math.round(result.peakHz)}Hz · ${db(result.level)}dBFS · C${db(result.snr)}dB · T${Math.round(result.purity*100)}% · ${Math.round(result.goodMs)}ms${peakHold?` · P${Math.round(peakHold.peakHz)}Hz/${db(peakHold.level)}dBFS`:''}`);lastMicUpdate=now;}
    if(onset!==null)beginCountdown(onset);
   },MIC_POLL_MS);
 }
@@ -350,10 +352,10 @@ async function reconnectAudio(manual=false,reason=''){
   if(acquired&&acquired!==stream)acquired.getTracks().forEach(t=>t.stop());
   if(token!==requestId)return;
   recoveryMessage='ACTION REQUIRED';setError(e.message||'Audio recovery failed. Tap TEST / RECONNECT AUDIO.');
-  if(listening){$('mic').textContent='MIC INTERRUPTED · TEST / RECONNECT AUDIO';}
+  if(listening){setMicDisplay('MIC INTERRUPTED · TEST / RECONNECT AUDIO');}
  }finally{
   if(recoveryJob===job)recoveryJob=null;
-  if(token===requestId){render();if(state==='armed'&&recoveryMessage==='ACTION REQUIRED')$('mic').textContent='MIC INTERRUPTED · TEST / RECONNECT AUDIO';}
+  if(token===requestId){render();if(state==='armed'&&recoveryMessage==='ACTION REQUIRED')setMicDisplay('MIC INTERRUPTED · TEST / RECONNECT AUDIO');}
   else render();
  }
 }
