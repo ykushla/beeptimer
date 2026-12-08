@@ -57,8 +57,10 @@ header{margin-bottom:10px}
 .dial{width:min(100%,410px);min-width:0;container-type:inline-size;aspect-ratio:1;isolation:isolate}
 .dial>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:-1}
 .dial-track,.dial-fill{stroke-width:9}
-/* Show the ring only while armed, counting down or displaying TIME UP. Keep the dial layout fixed. */
-body:not([data-state="armed"]):not([data-state="running"]):not([data-state="finished"]) #progress{display:none}
+/* Gray while disarmed or awaiting microphone permission; amber while armed/running. */
+body[data-state="ready"] .dial-fill,
+body[data-state="stopped"] .dial-fill,
+body[data-state="arming"] .dial-fill{stroke:#77777e;filter:none}
 #clock{position:absolute;top:36%;left:50%;transform:translate(-50%,-2%);font-size:clamp(46px,18vw,89px);font-size:23cqw;line-height:1.04;letter-spacing:-.055em;max-width:83%;text-align:center}
 #clock.long{font-size:15cqw;letter-spacing:-.035em}
 #arm{position:absolute;top:14%;left:50%;transform:translateX(-50%);width:43%;min-width:0;margin:0;min-height:44px;height:11%;font-size:clamp(12px,3.7cqw,16px);letter-spacing:.02em;padding:4px 5px;gap:5px;background:#101013}
