@@ -111,15 +111,29 @@ function later(fn,ms){const id=setTimeout(()=>{playbackTimers.delete(id);fn();},
 function clearPlaybackTimers(){for(const id of playbackTimers)clearTimeout(id);playbackTimers.clear();}
 function recoverPlayback(){const token=requestId;setAudioMode('playback');const attempt=()=>{if(token!==requestId||!['running','finished'].includes(state))return;setAudioMode('playback');if(audio&&audio.state!=='running')resumeOutput().catch(()=>{});updateAudioStatus();};attempt();later(attempt,250);later(attempt,1000);}
 const OUTPUT_GAIN=0.98;
-function tone(hz=880,seconds=.085){
+function tone(hz=880,seconds=.085,startAt=null){
  if(!audio||audio.state!=='running')return false;
- try{const osc=audio.createOscillator(),gain=audio.createGain(),t=audio.currentTime;osc.frequency.value=hz;gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(OUTPUT_GAIN,t+.008);gain.gain.setValueAtTime(OUTPUT_GAIN,t+seconds*.65);gain.gain.exponentialRampToValueAtTime(.001,t+seconds);osc.connect(gain);gain.connect(audio.destination);activeTones.add(osc);osc.onended=()=>{activeTones.delete(osc);osc.disconnect();gain.disconnect();};osc.start(t);osc.stop(t+seconds+.01);return true;}catch{return false;}
+ try{const osc=audio.createOscillator(),gain=audio.createGain(),t=startAt??audio.currentTime;osc.frequency.value=hz;gain.gain.setValueAtTime(.001,t);gain.gain.exponentialRampToValueAtTime(OUTPUT_GAIN,t+.008);gain.gain.setValueAtTime(OUTPUT_GAIN,t+seconds*.65);gain.gain.exponentialRampToValueAtTime(.001,t+seconds);osc.connect(gain);gain.connect(audio.destination);activeTones.add(osc);osc.onended=()=>{activeTones.delete(osc);osc.disconnect();gain.disconnect();};osc.start(t);osc.stop(t+seconds+.01);return true;}catch{return false;}
 }
-function playCue(hz,seconds){
+// Interval cues: one 880 Hz beep per completed 30-second interval.
+// For unusually long custom rounds, cycle through 1–10 beeps to keep cues short.
+const INTERVAL_TONE_SECONDS=.12, INTERVAL_GAP_SECONDS=.07, MAX_INTERVAL_BEEPS=10;
+function intervalBeepCount(elapsed){return 1+((Math.max(1,Math.floor(elapsed/30))-1)%MAX_INTERVAL_BEEPS);}
+function playToneGroup(hz,seconds,count=1){
+ if(!audio||audio.state!=='running')return false;
+ const startAt=audio.currentTime;
+ let played=false;
+ for(let i=0;i<count;i++){
+  if(!tone(hz,seconds,startAt+i*(seconds+INTERVAL_GAP_SECONDS)))break;
+  played=true;
+ }
+ return played;
+}
+function playCue(hz,seconds,count=1){
  setAudioMode('playback');const token=requestId,requestedAt=performance.now();
- if(tone(hz,seconds))return;
+ if(playToneGroup(hz,seconds,count))return;
  setError('Audio interrupted. Attempting recovery; tap TEST / RECONNECT AUDIO if needed.');
- resumeOutput().then(()=>{if(token!==requestId||performance.now()-requestedAt>750)return;if(tone(hz,seconds))setError();}).catch(()=>{});
+ resumeOutput().then(()=>{if(token!==requestId||performance.now()-requestedAt>750)return;if(playToneGroup(hz,seconds,count))setError();}).catch(()=>{});
 }
 function silence(){clearPlaybackTimers();for(const osc of activeTones){try{osc.stop();}catch{}}activeTones.clear();}
 async function keepAwake(){if(!needsWake()||wakePending||!navigator.wakeLock)return;if(wakeLock&&!wakeLock.released)return;wakeLock=null;wakePending=true;try{const lock=await navigator.wakeLock.request('screen');if(!needsWake()){await lock.release();return;}wakeLock=lock;lock.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null;});}catch{}finally{wakePending=false;}}
@@ -235,7 +249,7 @@ class ToneGate{
  }
 }
 function cueFor(prev,next,total){if(next===prev)return null;if(next===0)return 'finish';if(next<=10)return 'final';if(Math.floor((total-next)/30)>Math.floor((total-prev)/30))return 'interval';return null;}
-function tick(){if(state!=='running')return;const next=Math.max(0,Math.ceil((deadline-performance.now())/1000));if(next===lastDisplayed)return;const cue=cueFor(lastDisplayed,next,duration);remaining=next;lastDisplayed=next;if(cue==='finish'){clearTicker();state='finished';playCue(440,.65);scheduleAutoReset();keepAwake();}else if(cue==='final')playCue(1100,.085);else if(cue==='interval')playCue(880,.12);render();}
+function tick(){if(state!=='running')return;const next=Math.max(0,Math.ceil((deadline-performance.now())/1000));if(next===lastDisplayed)return;const cue=cueFor(lastDisplayed,next,duration);remaining=next;lastDisplayed=next;if(cue==='finish'){clearTicker();state='finished';playCue(440,.65);scheduleAutoReset();keepAwake();}else if(cue==='final')playCue(1100,.085);else if(cue==='interval')playCue(880,INTERVAL_TONE_SECONDS,intervalBeepCount(duration-next));render();}
 function beginCountdown(onset=performance.now()){
  resetRecoveryBudget();recoveryMessage='';clearAutoReset();++requestId;closeMic();clearTicker();silence();setError();state='running';remaining=duration;lastDisplayed=duration;deadline=onset+duration*1000;recoverPlayback();render();keepAwake();ticker=setInterval(tick,35);tick();
 }
