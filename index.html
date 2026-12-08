@@ -281,6 +281,28 @@ function playCue(hz,seconds,count=1){
  setError('Audio interrupted. Attempting recovery; tap TEST / RECONNECT AUDIO if needed.');
  resumeOutput().then(()=>{if(token!==requestId||performance.now()-requestedAt>750)return;if(playToneGroup(hz,seconds,count))setError();}).catch(()=>{});
 }
+// Acoustic-start acknowledgement, timed from the estimated onset (not confirmation).
+const START_ACK_DELAY_MS=1100, START_ACK_GAP_SECONDS=.04;
+function playStartAcknowledgement(onset){
+ const token=requestId;
+ const due=onset+START_ACK_DELAY_MS;
+ // Do not play a delayed acknowledgement after the round has finished.
+ const valid=()=>token===requestId&&state==='running'&&performance.now()+240<deadline;
+ const play=()=>{
+  if(!valid()||!audio||audio.state!=='running')return false;
+  const t=audio.currentTime;
+  if(!tone(1400,.08,t))return false;
+  return tone(2000,.12,t+.08+START_ACK_GAP_SECONDS);
+ };
+ const attempt=()=>{
+  if(!valid())return;
+  setAudioMode('playback');
+  if(play())return;
+  setError('Audio interrupted. Attempting recovery; tap TEST / RECONNECT AUDIO if needed.');
+  resumeOutput().then(()=>{if(valid()&&performance.now()-due<=750&&play())setError();}).catch(()=>{});
+ };
+ later(attempt,Math.max(0,due-performance.now()));
+}
 function silence(){clearPlaybackTimers();for(const osc of activeTones){try{osc.stop();}catch{}}activeTones.clear();}
 async function keepAwake(){if(!needsWake()||wakePending||!navigator.wakeLock)return;if(wakeLock&&!wakeLock.released)return;wakeLock=null;wakePending=true;try{const lock=await navigator.wakeLock.request('screen');if(!needsWake()){await lock.release();return;}wakeLock=lock;lock.addEventListener('release',()=>{if(wakeLock===lock)wakeLock=null;});}catch{}finally{wakePending=false;}}
 function releaseWake(){const lock=wakeLock;wakeLock=null;if(lock)lock.release().catch(()=>{});}
@@ -396,8 +418,8 @@ class ToneGate{
 }
 function cueFor(prev,next,total){if(next===prev)return null;if(next===0)return 'finish';if(next<=10)return 'final';if(Math.floor((total-next)/30)>Math.floor((total-prev)/30))return 'interval';return null;}
 function tick(){if(state!=='running')return;const next=Math.max(0,Math.ceil((deadline-performance.now())/1000));if(next===lastDisplayed)return;const cue=cueFor(lastDisplayed,next,duration);remaining=next;lastDisplayed=next;if(cue==='finish'){clearTicker();state='finished';playCue(440,.65);scheduleAutoReset();keepAwake();}else if(cue==='final')playCue(1100,.085);else if(cue==='interval')playCue(880,INTERVAL_TONE_SECONDS,intervalBeepCount(duration-next));render();}
-function beginCountdown(onset=performance.now()){
- resetRecoveryBudget();recoveryMessage='';clearAutoReset();++requestId;closeMic();clearTicker();silence();setError();state='running';remaining=duration;lastDisplayed=duration;deadline=onset+duration*1000;recoverPlayback();render();keepAwake();ticker=setInterval(tick,35);tick();
+function beginCountdown(onset=performance.now(),acoustic=false){
+ resetRecoveryBudget();recoveryMessage='';clearAutoReset();++requestId;closeMic();clearTicker();silence();setError();state='running';remaining=duration;lastDisplayed=duration;deadline=onset+duration*1000;recoverPlayback();render();keepAwake();ticker=setInterval(tick,35);tick();if(acoustic&&state==='running')playStartAcknowledgement(onset);
 }
 async function manualStart(){if(state==='running'||state==='starting')return;lastStartReading=null;liveReading=null;resetRecoveryBudget();recoveryMessage='';clearAutoReset();const token=++requestId;closeMic();silence();setAudioMode('playback');setError();state='starting';render();keepAwake();try{await ensureAudio();if(token!==requestId)return;beginCountdown();}catch(e){if(token!==requestId)return;cancel();setError(e.message||'Unable to enable audio.');}}
 async function arm(){
@@ -441,7 +463,7 @@ function attachMic(token){
     if(result.match&&gate.goodMs>0){$('toneState').textContent='CHECKING TONE';$('toneState').dataset.kind='warn';}
     lastMicUpdate=now;
    }
-   if(onset!==null){lastStartReading=snapshotReading(result,gate,bins,audio.sampleRate,true);beginCountdown(onset);}
+   if(onset!==null){lastStartReading=snapshotReading(result,gate,bins,audio.sampleRate,true);beginCountdown(onset,true);}
 
   },MIC_POLL_MS);
 }
