@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0b0b0d">
 <meta name="apple-mobile-web-app-title" content="Beep Timer">
-<link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=1.13">
-<link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=1.13">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=1.14">
+<link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=1.14">
 <title>Beep Timer</title>
 <style>
 :root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0b0b0d;color:#f7f7f8;font-synthesis:none;--amber:#ffae17;--surface:#1b1b1e;--border:#37373b;--muted:#a4a4aa}
@@ -107,11 +107,12 @@ body[data-state="arming"] .dial-fill{stroke:#77777e;filter:none}
 @media(max-width:340px){#micStatusRow,#micReadings{padding:8px}#toneState{font-size:9px}.metric-label{font-size:9px}.spectrum-axis{font-size:8px}#clock{font-size:23cqw}#custom{font-size:11px}}
 @media(max-height:750px){header{margin-bottom:6px}.display{margin-bottom:8px}#mic{margin:8px 0;gap:6px}#arm{margin:0}.info{margin-top:5px}}
 
+#learnSignal{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:44px;margin-top:7px;font-size:12px;letter-spacing:.015em;background:#111113;border-color:#54545a}#learnSignal svg,#profileCount{color:var(--amber)}
 </style>
 </head>
 <body data-state="ready">
 <main>
-<header><svg class="brand-icon" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 16v8M12 10v20M20 4v32M28 10v20M36 16v8"/></svg><h1>BEEP TIMER</h1><small>v1.13</small></header>
+<header><svg class="brand-icon" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 16v8M12 10v20M20 4v32M28 10v20M36 16v8"/></svg><h1>BEEP TIMER</h1><small>v1.14</small></header>
 <section class="display" aria-label="Countdown">
 <div class="dial" id="dial">
 <svg viewBox="0 0 240 240" role="progressbar" id="progress" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="90" aria-valuenow="90"><circle class="dial-track" cx="120" cy="120" r="112"/><circle class="dial-fill" id="ring" cx="120" cy="120" r="112" pathLength="100"/></svg>
@@ -134,13 +135,18 @@ body[data-state="arming"] .dial-fill{stroke:#77777e;filter:none}
 <div id="micReadings"><div class="reading"><span class="metric-label" id="frequencyLabel">Frequency</span><span class="metric-value" id="frequencyValue">—</span></div><div class="reading"><span class="metric-label">Signal level</span><span class="metric-value" id="signalValue">—</span></div><div class="spectrum"><canvas id="spectrum" width="240" height="72" aria-label="Microphone frequency spectrum"></canvas><div class="spectrum-axis"><span>300 Hz</span><span>5 kHz</span></div></div></div>
 </div>
 <button type="button" id="testSound"><svg class="test-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9 A8.3 8.3 0 0 1 19 6.5 M20 15 A8.3 8.3 0 0 1 5 17.5"/><path d="M21.5 3 L21.5 10 L14.5 10 Z" fill="currentColor" stroke="none"/><path d="M2.5 21 L2.5 14 L9.5 14 Z" fill="currentColor" stroke="none"/></svg><span id="testSoundLabel">TEST / RECONNECT AUDIO</span></button>
+<button type="button" id="learnSignal"><svg class="test-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 10v4M7.5 6v12M12 3v18M16.5 6v12M21 10v4"/></svg>LEARN SIGNAL <span id="profileCount">(0)</span></button>
 <div id="audioStatus" aria-live="off">AUDIO NOT INITIALIZED</div>
 <div class="info"><div id="status" role="status">READY</div><div id="hint"></div><div id="error" role="alert"></div></div>
 </main>
+<script src="./signals.js?v=1.14"></script>
 <script>
 'use strict';
 const $=id=>document.getElementById(id);
 const presets=[60,90,120];
+function refreshProfileCount(){try{$('profileCount').textContent='('+SignalProfiles.read().length+')';}catch{$('profileCount').textContent='(—)';}}
+window.addEventListener('storage',refreshProfileCount);
+window.addEventListener('pageshow',refreshProfileCount);
 const clampDuration=n=>Math.max(1,Math.min(86400,Math.round(n)));
 // Keep the selected preset and the last custom duration independently.
 const SETTINGS_KEY='beepTimer.v1';
@@ -239,6 +245,7 @@ function render(){
  $('customRow').hidden=!custom;$('customTime').disabled=state==='running'||busy();
  if(state!=='armed')setMicDisplay(state==='arming'?'MIC REQUESTED':'MIC OFF');
  $('testSound').disabled=busy()||!!recoveryJob;
+ $('learnSignal').disabled=state==='running'||busy()||!!recoveryJob;
  $('testSoundLabel').textContent=recoveryJob?'RECOVERING AUDIO…':'TEST / RECONNECT AUDIO';updateAudioStatus();
 }
 function updateAudioStatus(){const session=navigator.audioSession;const type=session?.type;const context=audio?.state||'not initialized';$('audioStatus').textContent=`AUDIO · ${context.toUpperCase()}${type?' · '+type.toUpperCase():''}${session?.state?' · '+session.state.toUpperCase():''}${recoveryMessage?' · '+recoveryMessage:''}`;}
@@ -548,6 +555,7 @@ $('custom').onclick=()=>{if(state==='running'||busy())return;applyDuration(custo
 // Save valid input immediately, including when the app is closed without blurring the field.
 $('customTime').addEventListener('input',()=>{const n=Number($('customTime').value);if(custom&&validDuration(n)&&Number.isInteger(n))applyDuration(n,true,false);});
 $('customTime').addEventListener('change',()=>{if(!custom||state==='running'||busy())return;const n=Number($('customTime').value);if(!Number.isFinite(n)||n<1){$('customTime').value=customSeconds;return;}applyDuration(n,true);});
+$('learnSignal').onclick=()=>{if($('learnSignal').disabled)return;cancel();location.href='./learn.html';};refreshProfileCount();
 $('arm').onclick=arm;$('testSound').onclick=()=>reconnectAudio(true);
 function stopTimer(){if(state==='running'){remaining=Math.max(0,Math.ceil((deadline-performance.now())/1000));cancel(remaining===0?'finished':'stopped',false);if(state==='finished')scheduleAutoReset();}else cancel();setError();}
 $('start').onclick=()=>{if(state==='running'||state==='starting')stopTimer();else manualStart();};
