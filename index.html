@@ -7,8 +7,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta name="theme-color" content="#0b0b0d">
 <meta name="apple-mobile-web-app-title" content="Beep Timer">
-<link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=1.12">
-<link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=1.12">
+<link rel="apple-touch-icon" sizes="180x180" href="./icon.png?v=1.13">
+<link rel="icon" type="image/png" sizes="180x180" href="./icon.png?v=1.13">
 <title>Beep Timer</title>
 <style>
 :root{color-scheme:dark;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;background:#0b0b0d;color:#f7f7f8;font-synthesis:none;--amber:#ffae17;--surface:#1b1b1e;--border:#37373b;--muted:#a4a4aa}
@@ -49,28 +49,89 @@ button:active:not(:disabled){transform:scale(.98)}button:disabled{opacity:.38;cu
 @media(max-height:750px){header{margin-bottom:9px}.display{gap:7px;margin-bottom:10px}.dial{width:min(100%,270px,35dvh)}#arm{margin:9px auto}.controls{gap:6px}.controls button{min-height:40px}#start{min-height:47px}#mic{margin:5px 0 7px}.info{margin:5px 0 2px}body{padding-top:max(8px,env(safe-area-inset-top));padding-bottom:max(8px,env(safe-area-inset-bottom))}}
 @media(max-width:340px){body{padding-left:12px;padding-right:12px}.grid{gap:5px}#custom{font-size:10px}#clock{font-size:51px}}
 @media(prefers-reduced-motion:reduce){button:active:not(:disabled){transform:none}}
+
+/* v1.13 — circular controls and fixed diagnostic cells */
+main{max-width:440px}
+header{margin-bottom:10px}
+.display{margin:0 0 12px;gap:0}
+.dial{width:min(100%,410px);min-width:0;container-type:inline-size;aspect-ratio:1;isolation:isolate}
+.dial>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:-1}
+.dial-track,.dial-fill{stroke-width:9}
+#clock{position:absolute;top:36%;left:50%;transform:translate(-50%,-2%);font-size:clamp(46px,18vw,89px);font-size:23cqw;line-height:1.04;letter-spacing:-.055em;max-width:83%;text-align:center}
+#clock.long{font-size:15cqw;letter-spacing:-.035em}
+#arm{position:absolute;top:14%;left:50%;transform:translateX(-50%);width:43%;min-width:0;margin:0;min-height:44px;height:11%;font-size:clamp(12px,3.7cqw,16px);letter-spacing:.02em;padding:4px 5px;gap:5px;background:#101013}
+#arm:active:not(:disabled){transform:translateX(-50%) scale(.98)}
+#arm svg{width:18px;height:18px;position:static}
+#start{position:absolute;top:59%;left:50%;transform:translateX(-50%);width:61%;height:14%;min-height:44px;font-size:clamp(16px,5.7cqw,24px);display:flex;align-items:center;justify-content:center;gap:8px}
+#start:active:not(:disabled),#reset:active:not(:disabled){transform:translateX(-50%) scale(.98)}
+#start svg{width:20px;height:20px;position:static;flex:none}
+#start[data-action=stop] .play-symbol,#start:not([data-action=stop]) .stop-symbol{display:none}
+#reset{position:absolute;top:77%;left:50%;transform:translateX(-50%);width:14%;height:14%;min-width:44px;min-height:44px;display:grid;place-items:center;padding:0;background:#1b1b1e;border-color:#54545a}
+#reset svg{position:static;width:55%;height:55%;stroke:currentColor}
+#custom{font-size:12px}
+.info{margin:8px 0 0;min-height:30px;line-height:1.35}
+#status{display:block;min-height:0;border:0;background:none!important;padding:0;font-size:11px;letter-spacing:.05em;white-space:normal}
+#status:before{display:none}
+#hint{margin-top:3px}
+#mic{gap:8px;margin:12px 0 10px;text-align:left}
+#micStatusRow,#micReadings{border:1px solid #303035;background:linear-gradient(180deg,#19191c,#131316);border-radius:15px;min-width:0;height:auto;padding:10px 11px;overflow:visible;white-space:normal;line-height:normal}
+#micStatusRow{display:grid;grid-template-columns:1fr 1fr;gap:9px 8px;align-items:center}
+.mic-identity{display:flex;align-items:center;gap:6px;min-width:0}
+#micStatusRow svg{width:18px;height:18px;flex:none;color:#929298}
+#mic[data-live=true] .mic-identity svg{color:var(--amber)}
+#micStatus{font-size:12px;letter-spacing:.025em;white-space:nowrap}
+#toneState{justify-self:stretch;display:flex;align-items:center;justify-content:center;border:1px solid #3a3a41;border-radius:999px;color:#aaaab0;font-weight:750;font-size:10px;height:28px;white-space:nowrap;letter-spacing:.015em}
+#toneState[data-kind=good]{color:#63dc8b;border-color:#245b39;background:#11241a}
+#toneState[data-kind=warn]{color:var(--amber);border-color:#785315}
+.mic-checks{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1px solid #2d2d32;padding-top:8px}
+.check-cell{display:grid;justify-items:center;align-content:center;gap:4px;min-width:0;min-height:34px}
+.check-cell+.check-cell{border-left:1px solid #333338}
+.metric-label{font-size:10px;line-height:1.15;letter-spacing:.045em;color:#a4a4aa;text-transform:uppercase;white-space:nowrap}
+.check-value{font-size:12px;font-weight:750;color:#a4a4aa;white-space:nowrap}
+.check-value[data-ok=true]{color:#63dc8b}
+.level-bars{display:flex;align-items:end;justify-content:center;height:16px;gap:3px}
+.level-bars i{display:block;width:5px;border-radius:2px;background:#38383e}
+.level-bars i.active{background:#63dc8b}
+#micReadings{display:grid;grid-template-columns:1fr .9fr 1.4fr;align-items:center;gap:8px;min-height:75px}
+.reading{display:grid;gap:5px;min-width:0;align-content:center}
+.reading+.reading{border-left:1px solid #333338;padding-left:8px}
+.metric-value{color:#f7f7f8;font-size:clamp(13px,4vw,21px);font-weight:750;white-space:nowrap;font-variant-numeric:tabular-nums;letter-spacing:-.035em}
+.spectrum{min-width:0;border-left:1px solid #333338;padding-left:8px}
+#spectrum{display:block;width:100%;height:35px}
+.spectrum-axis{display:flex;justify-content:space-between;font-size:9px;white-space:nowrap;color:#a4a4aa;margin-top:2px}
+#testSound{min-height:44px;font-size:12px}
+@media(max-width:340px){#micStatusRow,#micReadings{padding:8px}#toneState{font-size:9px}.metric-label{font-size:9px}.spectrum-axis{font-size:8px}#clock{font-size:23cqw}#custom{font-size:11px}}
+@media(max-height:750px){header{margin-bottom:6px}.display{margin-bottom:8px}#mic{margin:8px 0;gap:6px}#arm{margin:0}.info{margin-top:5px}}
+
 </style>
 </head>
 <body data-state="ready">
 <main>
-<header><svg class="brand-icon" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 16v8M12 10v20M20 4v32M28 10v20M36 16v8"/></svg><h1>BEEP TIMER</h1><small>v1.12</small></header>
+<header><svg class="brand-icon" viewBox="0 0 40 40" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round"><path d="M4 16v8M12 10v20M20 4v32M28 10v20M36 16v8"/></svg><h1>BEEP TIMER</h1><small>v1.13</small></header>
 <section class="display" aria-label="Countdown">
-<div id="status" role="status">READY</div>
 <div class="dial" id="dial">
-<svg viewBox="0 0 240 240" role="progressbar" id="progress" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="90" aria-valuenow="90"><circle class="dial-track" cx="120" cy="120" r="108"/><circle class="dial-fill" id="ring" cx="120" cy="120" r="108" pathLength="100"/></svg>
+<svg viewBox="0 0 240 240" role="progressbar" id="progress" aria-label="Time remaining" aria-valuemin="0" aria-valuemax="90" aria-valuenow="90"><circle class="dial-track" cx="120" cy="120" r="112"/><circle class="dial-fill" id="ring" cx="120" cy="120" r="112" pathLength="100"/></svg>
 <div id="clock" role="timer" aria-live="off">01:30</div>
+<button type="button" id="arm"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 6v6c0 4.7-3.6 7.6-9 10-5.4-2.4-9-5.3-9-10V6z"/></svg><span id="armLabel">ARM</span></button>
+<button type="button" id="start" data-action="start"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path class="play-symbol" d="M6 3.5 21 12 6 20.5Z"/><rect class="stop-symbol" x="5" y="5" width="14" height="14" rx="2"/></svg><span id="startLabel">START</span></button>
+<button type="button" id="reset" aria-label="Reset" title="Reset"><svg viewBox="0 0 24 24" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 1-7.8 4.5M12 3l-4-2m4 2-4 4"/></svg></button>
 </div>
 </section>
 <div class="grid" id="presets">
-<button type="button" data-duration="60">60s</button><button type="button" data-duration="90">90s</button><button type="button" data-duration="120">120s</button><button type="button" id="custom">CUSTOM (s)</button>
+<button type="button" data-duration="60">60s</button><button type="button" data-duration="90">90s</button><button type="button" data-duration="120">120s</button><button type="button" id="custom">CUSTOM</button>
 </div>
 <div id="customRow" hidden><label for="customTime" class="muted">Seconds</label><input id="customTime" type="number" inputmode="numeric" min="1" max="86400" step="1" value="90"></div>
-<button type="button" id="arm"><svg viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 21 6v6c0 4.7-3.6 7.6-9 10-5.4-2.4-9-5.3-9-10V6z"/></svg><span id="armLabel">ARM</span></button>
-<div class="controls"><button type="button" id="start" data-action="start">START</button><button type="button" id="reset">RESET</button></div>
-<div class="info"><div id="hint">ARM for acoustic start · START for manual timing.</div><div id="error" role="alert"></div></div>
-<div id="mic" aria-live="off"><div id="micStatusRow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6"/></svg><div id="micStatus">MIC OFF</div></div><div id="micReadings" title="Frequency · level (dBFS) · C: contrast (dB) · T: tone purity (%) · detection time (ms) · P: recent peak (Hz/dBFS)"></div></div>
+
+
+
+<div id="mic" aria-live="off" data-live="false">
+<div id="micStatusRow"><div class="mic-identity"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11v1a7 7 0 0 0 14 0v-1M12 19v3M9 22h6"/></svg><div id="micStatus">MIC OFF</div></div><div id="toneState">STANDBY</div>
+<div class="mic-checks"><div class="check-cell"><span class="metric-label">Level</span><div class="level-bars" id="levelBars" role="img" aria-label="No signal"><i style="height:5px"></i><i style="height:7px"></i><i style="height:9px"></i><i style="height:11px"></i><i style="height:14px"></i><i style="height:16px"></i></div></div><div class="check-cell"><span class="metric-label">Stability</span><span class="check-value" id="stabilityValue">—</span></div><div class="check-cell"><span class="metric-label">Purity</span><span class="check-value" id="purityValue">—</span></div></div></div>
+<div id="micReadings"><div class="reading"><span class="metric-label" id="frequencyLabel">Frequency</span><span class="metric-value" id="frequencyValue">—</span></div><div class="reading"><span class="metric-label">Signal level</span><span class="metric-value" id="signalValue">—</span></div><div class="spectrum"><canvas id="spectrum" width="240" height="72" aria-label="Microphone frequency spectrum"></canvas><div class="spectrum-axis"><span>300 Hz</span><span>5 kHz</span></div></div></div>
+</div>
 <button type="button" id="testSound"><svg class="test-icon" viewBox="0 0 24 24" fill="none" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 5v5h-5M4 19v-5h5M20 10a8 8 0 0 0-13.7-5.6L4 7M4 14a8 8 0 0 0 13.7 5.6L20 17"/></svg><span id="testSoundLabel">TEST / RECONNECT AUDIO</span></button>
 <div id="audioStatus" aria-live="off">AUDIO NOT INITIALIZED</div>
+<div class="info"><div id="status" role="status">READY</div><div id="hint"></div><div id="error" role="alert"></div></div>
 </main>
 <script>
 'use strict';
@@ -116,9 +177,40 @@ let pageActive=true;
 const needsWake=()=>pageActive&&!document.hidden;
 function formatTime(n){const h=Math.floor(n/3600),m=Math.floor(n/60)%60,s=n%60;const pad=x=>String(x).padStart(2,'0');return h?`${h}:${pad(m)}:${pad(s)}`:`${pad(m)}:${pad(s)}`;}
 function setError(msg=''){$('error').textContent=msg;}
-function setMicDisplay(status,readings=''){
- $('micStatus').textContent=status;
- $('micReadings').textContent=readings;
+// Presentation only: diagnostic updates do not participate in the tone gate.
+let liveReading=null,lastStartReading=null;
+function drawSpectrum(reading){
+ const canvas=$('spectrum'),ctx=canvas.getContext('2d');if(!ctx)return;
+ const w=canvas.width,h=canvas.height;ctx.clearRect(0,0,w,h);
+ ctx.strokeStyle='#424249';ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(0,h-2);ctx.lineTo(w,h-2);ctx.stroke();
+ if(!reading?.spectrum)return;
+ const values=reading.spectrum;ctx.beginPath();
+ for(let i=0;i<values.length;i++){const x=i/(values.length-1)*w,y=(h-3)*(1-Math.max(0,Math.min(1,(values[i]+105)/85)))+1;i?ctx.lineTo(x,y):ctx.moveTo(x,y);}
+ ctx.strokeStyle=reading.confirmed?'#63dc8b':'#ffae17';ctx.lineWidth=2;ctx.stroke();
+}
+function snapshotReading(result,gate,bins,sampleRate,confirmed=false){
+ const step=sampleRate/FFT_SIZE, points=128, spectrum=[];
+ for(let i=0;i<points;i++){const low=Math.max(0,Math.floor((MIN_FREQUENCY_HZ+(MAX_FREQUENCY_HZ-MIN_FREQUENCY_HZ)*i/points)/step)),high=Math.min(bins.length-1,Math.ceil((MIN_FREQUENCY_HZ+(MAX_FREQUENCY_HZ-MIN_FREQUENCY_HZ)*(i+1)/points)/step));let max=-105;for(let j=low;j<=high;j++)if(Number.isFinite(bins[j]))max=Math.max(max,bins[j]);spectrum.push(max);}
+ return {...result,spectrum,confirmed,stable:result.match&&gate.wasMatch&&gate.goodMs>0&&gate.referenceHz!==null&&Math.abs(result.peakHz-gate.referenceHz)<=FREQUENCY_STABILITY_HZ};
+}
+function showReading(r){
+ const measured=r&&Number.isFinite(r.level)&&Number.isFinite(r.peakHz);
+ $('frequencyLabel').textContent=r?.confirmed?'Start tone':'Frequency';
+ $('frequencyValue').textContent=measured?Math.round(r.peakHz)+' Hz':'—';
+ $('signalValue').textContent=measured?Math.round(r.level)+' dB':'—';
+ const level=measured?Math.max(0,Math.min(6,Math.ceil((r.level+85)/12))):0;
+ [...$('levelBars').children].forEach((el,i)=>el.classList.toggle('active',i<level));$('levelBars').setAttribute('aria-label',measured?Math.round(r.level)+' dBFS':'No signal');
+ $('stabilityValue').textContent=r?(r.confirmed?'OK':r.stable?'OK':'—'):'—';$('stabilityValue').dataset.ok=String(!!(r?.confirmed||r?.stable));
+ const pure=!!r&&r.purity>=MIN_TONE_ENERGY_RATIO;$('purityValue').textContent=r?Math.round(r.purity*100)+'%':'—';$('purityValue').dataset.ok=String(pure);
+ drawSpectrum(r);
+}
+function setMicDisplay(status){
+ const on=status.startsWith('MIC ON');const interrupted=status.startsWith('MIC INTERRUPTED');
+ $('mic').dataset.live=String(on);$('micStatus').textContent=on?'MIC ON':interrupted?'MIC ERROR':status==='MIC REQUESTED'?'MIC REQUEST':'MIC OFF';
+ const kind=on?(status.includes('TEST SOUND GUARD')?'TESTING':'LISTENING'):interrupted?'RECONNECT':status==='MIC REQUESTED'?'CONNECTING':lastStartReading?'LAST START':state==='running'?'MANUAL START':'STANDBY';
+ const el=$('toneState');el.textContent=kind;el.dataset.kind=kind==='LAST START'?'good':interrupted?'warn':'';
+ if(!on||status.includes('GUARD')){liveReading=null;showReading(!on&&!interrupted?lastStartReading:null);}
+ else if(!liveReading)showReading(null);
 }
 // Visual progress uses the same monotonic deadline as the countdown.
 // Animation never changes the deadline or schedules any audio.
@@ -137,8 +229,8 @@ function render(){
  const names={ready:'READY',arming:'REQUESTING MICROPHONE',armed:'ARMED · LISTENING',starting:'STARTING',running:'RUNNING',stopped:'STOPPED',finished:'TIME UP'};
  $('status').textContent=names[state];
  const hints={ready:'ARM for acoustic start · START for manual timing.',arming:'Allow microphone access when prompted.',armed:`Waiting for a stable tone · ${MIN_FREQUENCY_HZ}–${MAX_FREQUENCY_HZ} Hz`,starting:'Preparing audio…',running:'Countdown in progress.',stopped:'START a new countdown or ARM to listen.',finished:'Round complete. Automatically resetting in 2 seconds.'};
- $('hint').textContent=hints[state];$('armLabel').textContent=['armed','arming'].includes(state)?'DISARM':'ARM';
- $('arm').disabled=state==='running'||state==='starting';const stopping=state==='running'||state==='starting';$('start').textContent=stopping?'STOP':'START';$('start').dataset.action=stopping?'stop':'start';$('start').disabled=false;
+ $('hint').textContent=hints[state];$('armLabel').textContent=state==='armed'?'ARMED':state==='arming'?'ARMING':'ARM';$('arm').setAttribute('aria-pressed',String(['armed','arming'].includes(state)));$('arm').setAttribute('aria-label',['armed','arming'].includes(state)?'Disarm microphone':'Arm microphone');
+ $('arm').disabled=state==='running'||state==='starting';const stopping=state==='running'||state==='starting';$('startLabel').textContent=stopping?'STOP':'START';$('start').dataset.action=stopping?'stop':'start';$('start').disabled=false;
  document.querySelectorAll('#presets button').forEach(b=>{b.disabled=state==='running'||busy();const selected=b.id==='custom'?custom:!custom&&Number(b.dataset.duration)===duration;b.classList.toggle('selected',selected);b.setAttribute('aria-pressed',String(selected));});
  $('customRow').hidden=!custom;$('customTime').disabled=state==='running'||busy();
  if(state!=='armed')setMicDisplay(state==='arming'?'MIC REQUESTED':'MIC OFF');
@@ -303,11 +395,11 @@ function tick(){if(state!=='running')return;const next=Math.max(0,Math.ceil((dea
 function beginCountdown(onset=performance.now()){
  resetRecoveryBudget();recoveryMessage='';clearAutoReset();++requestId;closeMic();clearTicker();silence();setError();state='running';remaining=duration;lastDisplayed=duration;deadline=onset+duration*1000;recoverPlayback();render();keepAwake();ticker=setInterval(tick,35);tick();
 }
-async function manualStart(){if(state==='running'||state==='starting')return;resetRecoveryBudget();recoveryMessage='';clearAutoReset();const token=++requestId;closeMic();silence();setAudioMode('playback');setError();state='starting';render();keepAwake();try{await ensureAudio();if(token!==requestId)return;beginCountdown();}catch(e){if(token!==requestId)return;cancel();setError(e.message||'Unable to enable audio.');}}
+async function manualStart(){if(state==='running'||state==='starting')return;lastStartReading=null;liveReading=null;resetRecoveryBudget();recoveryMessage='';clearAutoReset();const token=++requestId;closeMic();silence();setAudioMode('playback');setError();state='starting';render();keepAwake();try{await ensureAudio();if(token!==requestId)return;beginCountdown();}catch(e){if(token!==requestId)return;cancel();setError(e.message||'Unable to enable audio.');}}
 async function arm(){
  if(['armed','arming'].includes(state)){cancel();setError();return;}if(state==='running'||state==='starting')return;
  if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){setError('Microphone access requires HTTPS (or localhost) and a supported browser.');return;}
- resetRecoveryBudget();recoveryMessage='';clearAutoReset();const token=++requestId;closeMic();silence();remaining=duration;state='arming';setError();render();keepAwake();let acquired=null;
+ lastStartReading=null;liveReading=null;resetRecoveryBudget();recoveryMessage='';clearAutoReset();const token=++requestId;closeMic();silence();remaining=duration;state='arming';setError();render();keepAwake();let acquired=null;
  try{
   // Both calls are initiated directly by the user's tap.
   setAudioMode('play-and-record');const audioReady=ensureAudio();audioReady.catch(()=>{});
@@ -320,7 +412,7 @@ async function arm(){
 function attachMic(token){
  resetHealth();
  source=audio.createMediaStreamSource(stream);analyser=audio.createAnalyser();analyser.fftSize=FFT_SIZE;analyser.smoothingTimeConstant=0;source.connect(analyser);micSink=audio.createGain();micSink.gain.value=0;analyser.connect(micSink);micSink.connect(audio.destination);
-  const bins=new Float32Array(analyser.frequencyBinCount),gate=new ToneGate();const history=[];let lastMicUpdate=0,peakHold=null,lastFrame=null;state='armed';render();setMicDisplay('MIC ON · LISTENING');
+  const bins=new Float32Array(analyser.frequencyBinCount),gate=new ToneGate();const history=[];let lastMicUpdate=0,lastFrame=null;state='armed';render();setMicDisplay('MIC ON · LISTENING');
   // Track health is evaluated by the watchdog, including ended and muted tracks.
   monitor=setInterval(()=>{
    if(token!==requestId||state!=='armed'||recoveryJob)return;
@@ -340,9 +432,13 @@ function attachMic(token){
    const result=classifySpectrum(bins,audio.sampleRate,analyser.fftSize);
    const onset=gate.update(result,now,()=>estimateOnset(history,audio.sampleRate,result.peakHz));
    result.goodMs=gate.goodMs;
-   if(Number.isFinite(result.level)&&(!peakHold||now-peakHold.at>2500||result.level>peakHold.level))peakHold={...result,at:now};
-   if(now-lastMicUpdate>100){const db=x=>Number.isFinite(x)?Math.round(x):'—';setMicDisplay(`MIC ON · ${result.reason}`,`${Math.round(result.peakHz)}Hz · ${db(result.level)}dBFS · C${db(result.snr)}dB · T${Math.round(result.purity*100)}% · ${Math.round(result.goodMs)}ms${peakHold?` · P${Math.round(peakHold.peakHz)}Hz/${db(peakHold.level)}dBFS`:''}`);lastMicUpdate=now;}
-   if(onset!==null)beginCountdown(onset);
+   if(now-lastMicUpdate>150){
+    liveReading=snapshotReading(result,gate,bins,audio.sampleRate);setMicDisplay('MIC ON · LISTENING');showReading(liveReading);
+    if(result.match&&gate.goodMs>0){$('toneState').textContent='CHECKING TONE';$('toneState').dataset.kind='warn';}
+    lastMicUpdate=now;
+   }
+   if(onset!==null){lastStartReading=snapshotReading(result,gate,bins,audio.sampleRate,true);beginCountdown(onset);}
+
   },MIC_POLL_MS);
 }
 function micTracksLive(){const tracks=stream?.getAudioTracks()||[];return tracks.length>0&&tracks.every(t=>t.readyState==='live'&&!t.muted&&t.enabled);}
