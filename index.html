@@ -211,8 +211,8 @@ function showReading(r){
 function setMicDisplay(status){
  const on=status.startsWith('MIC ON');const interrupted=status.startsWith('MIC INTERRUPTED');
  $('mic').dataset.live=String(on);$('micStatus').textContent=on?'MIC ON':interrupted?'MIC ERROR':status==='MIC REQUESTED'?'MIC REQUEST':'MIC OFF';
- const kind=on?(status.includes('TEST SOUND GUARD')?'TESTING':'LISTENING'):interrupted?'RECONNECT':status==='MIC REQUESTED'?'CONNECTING':lastStartReading?'LAST START':state==='running'?'MANUAL START':'STANDBY';
- const el=$('toneState');el.textContent=kind;el.dataset.kind=kind==='LAST START'?'good':interrupted?'warn':'';
+ const kind=on?(status.includes('TEST SOUND GUARD')?'TESTING':'LISTENING'):interrupted?'RECONNECT':status==='MIC REQUESTED'?'CONNECTING':lastStartReading?'DETECTED':state==='running'?'MANUAL START':'STANDBY';
+ const el=$('toneState');el.textContent=kind;el.dataset.kind=kind==='DETECTED'?'good':interrupted?'warn':'';
  if(!on||status.includes('GUARD')){liveReading=null;showReading(!on&&!interrupted?lastStartReading:null);}
  else if(!liveReading)showReading(null);
 }
