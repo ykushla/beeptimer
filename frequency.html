@@ -1,104 +1,43 @@
 <!doctype html>
-<html lang="uk">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#10141c">
-<title>Frequency Meter</title>
+<html lang="uk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#10141c"><title>Frequency Meter v3.0</title>
 <style>
-:root{color-scheme:dark;--bg:#10141c;--panel:#1b2330;--muted:#a0adbf;--accent:#65e3ad;--line:#354254}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fa;font:16px system-ui,-apple-system,sans-serif}main{max-width:650px;margin:auto;padding: max(24px,env(safe-area-inset-top)) 18px max(24px,env(safe-area-inset-bottom))}h1{font-size:25px;margin:0 0 5px}p{line-height:1.5;color:var(--muted)}.sub{margin:0 0 22px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:18px;margin:12px 0}.label{color:var(--muted);font-size:13px;letter-spacing:.045em;text-transform:uppercase}.value{font-size:clamp(47px,12vw,78px);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums;color:var(--accent);white-space:nowrap}.unit{font-size:22px;color:var(--muted);font-weight:500}.saved{font-size:37px;font-weight:650;font-variant-numeric:tabular-nums;margin:7px 0}.details{font-size:14px;color:var(--muted);line-height:1.5;min-height:21px}.controls{display:flex;gap:10px;margin:16px 0}button{font:inherit;font-weight:650;border:0;border-radius:13px;padding:16px 12px;min-height:54px;cursor:pointer;touch-action:manipulation}#toggle{flex:2;background:var(--accent);color:#102218}#toggle.active{background:#f3a49a;color:#351711}#reset{flex:1;background:#303e50;color:#f5f7fa}button:disabled{opacity:.55}#status{font-size:14px;color:var(--muted);min-height:22px}canvas{display:block;width:100%;height:150px;margin:9px 0 0}.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:12px}.meter{background:#354254;height:6px;border-radius:5px;overflow:hidden;margin-top:10px}.meter>div{height:100%;width:0;background:var(--accent);transition:width .1s linear}.note{font-size:13px;margin:14px 2px}a{color:var(--accent)}
-</style>
-</head>
-<body><main>
-<h1>Frequency Meter</h1><p class="sub">Аналіз частоти звуку через мікрофон</p>
-<div class="controls"><button id="toggle">Увімкнути мікрофон</button><button id="reset">Скинути</button></div>
-<div id="status" role="status">Мікрофон вимкнено</div>
-<section class="panel"><div class="label">Поточна домінантна частота</div><div class="value"><span id="live">—</span> <span class="unit">Гц</span></div><div class="details" id="liveInfo">Очікування звуку</div><div class="meter" aria-hidden="true"><div id="level"></div></div></section>
-<section class="panel"><div class="label">Останній стабільний тон</div><div class="saved"><span id="saved">—</span> <span class="unit">Гц</span></div><div id="savedInfo" class="details">Результат зберігається після завершення звуку.</div></section>
-<section class="panel"><div class="label">Спектр · 0–5 кГц</div><canvas id="spectrum" aria-label="Спектр частот"></canvas><div class="axis"><span>0</span><span>1 кГц</span><span>2 кГц</span><span>3 кГц</span><span>4 кГц</span><span>5 кГц</span></div></section>
-<p class="note" id="technical">Дозволь доступ до мікрофона, відтвори сигнал і переглянь збережений результат. Для найкращого вимірювання уникай сторонніх звуків. Аудіо обробляється локально, не записується та не надсилається.</p>
-</main>
-<script>
+:root{color-scheme:dark;--bg:#10141c;--panel:#1b2330;--muted:#a0adbf;--accent:#65e3ad;--line:#354254}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f7fa;font:16px system-ui,-apple-system,sans-serif}main{max-width:720px;margin:auto;padding: max(24px,env(safe-area-inset-top)) 16px max(30px,env(safe-area-inset-bottom))}h1{font-size:25px;margin:0 0 6px}h2{font-size:16px;margin:0 0 12px}p{line-height:1.45;color:var(--muted);margin:8px 0}.small{font-size:13px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin:12px 0}.label{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}button,select,input{font:inherit;border-radius:12px;padding:13px 12px;min-height:48px}button{border:0;background:#344459;color:#fff;font-weight:650;cursor:pointer;touch-action:manipulation}button.primary{background:var(--accent);color:#102218}button.recording{background:#f2ab9f;color:#371a15}button:disabled{opacity:.4;cursor:default}select,input[type=text]{background:#10141c;border:1px solid var(--line);color:#fff;width:100%}input[type=checkbox]{min-height:0;width:18px;height:18px;vertical-align:middle;accent-color:var(--accent)}label{display:block;font-size:14px;color:var(--muted);margin:8px 0}.big{font-size:38px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}.meter{height:6px;background:#354254;border-radius:5px;overflow:hidden;margin:8px 0}.meter>div{height:100%;width:0;background:var(--accent)}.entry{border-top:1px solid var(--line);padding:12px 0}.entry:first-child{border:0}.entryhead{display:flex;align-items:center;gap:10px;justify-content:space-between}.entryhead button{min-height:36px;padding:7px 10px;font-size:13px;flex:none}.metrics{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:10px 0}.metrics div{background:#141b25;border-radius:8px;padding:8px;font-size:14px}.metrics span{display:block;color:var(--muted);font-size:11px;margin-bottom:3px}canvas{display:block;width:100%;height:65px;margin:5px 0}.axes{display:flex;justify-content:space-between;font-size:11px;color:var(--muted)}#status{font-size:14px;color:var(--muted);margin:8px 0;min-height:20px}.warn{color:#f2c583}a{color:var(--accent)}
+</style></head><body><main>
+<h1>Frequency Meter <span class="small" style="color:var(--muted)">v3.0</span></h1><p>Діагностика акустичного сигналу · кілька незалежних записів</p>
+<section class="panel"><button id="mic" class="primary" style="width:100%">Увімкнути мікрофон</button><div id="status" role="status">Мікрофон вимкнено</div><div class="label">Поточний рівень</div><div class="big" id="live">— dBFS</div><div class="meter"><div id="level"></div></div><div class="small" id="method"></div></section>
+<section class="panel"><h2>Новий замір</h2><label for="kind">Тип запису</label><select id="kind"><option value="signal">Тестовий сигнал</option><option value="background">Фоновий шум / тиша</option><option value="other">Інший звук</option></select><label for="note">Коментар (необов'язково)</label><input id="note" type="text" maxlength="200" placeholder="Наприклад: 3 м, тихий сигнал, не спрацював"><label for="duration">Тривалість запису після натискання</label><select id="duration"><option value="3">3 секунди</option><option value="5">5 секунд</option><option value="8">8 секунд</option></select><button id="record" class="primary" style="width:100%;margin-top:12px" disabled>Записати замір</button><div class="meter"><div id="progress"></div></div><p class="small">Натисни кнопку, потім відтвори один сигнал. Запис не залежить від частоти, рівня чи розпізнавання тону. Додається до 0,5 с передісторії, якщо мікрофон уже працює.</p></section>
+<section class="panel"><h2>Заміри · <span id="count">0</span></h2><div id="records"><p class="small">Поки немає записів.</p></div><label><input type="checkbox" id="raw" checked> Додати необроблені аудіовідліки до експорту</label><p class="small">JSON містить покадровий аналіз та, якщо вибрано, аудіо (включно з можливими голосами). Все обробляється локально. Записи зберігаються в пам’яті сторінки до її закриття.</p><div class="row"><button id="export" class="primary" disabled>Експорт JSON</button><button id="share" disabled>Поділитися</button></div><button id="clear" style="width:100%;margin-top:8px" disabled>Очистити всі заміри</button></section>
+</main><script>
 'use strict';
-const $=id=>document.getElementById(id);
-const toggle=$('toggle'),status=$('status'),canvas=$('spectrum'),ctx=canvas.getContext('2d');
-const FFT_SIZE=8192, UPDATE_MS=65;
-let audio=null,stream=null,source=null,analyser=null,spectrum=null,wave=null,raf=0,lastUpdate=0,active=false,starting=false,generation=0;
-let stable=[],lastSaved=null;
-function reset(){stable=[];lastSaved=null;$('saved').textContent='—';$('savedInfo').textContent='Результат зберігається після завершення звуку.';}
-$('reset').addEventListener('click',reset);
-function setLive(freq,info,rms=-100){$('live').textContent=freq===null?'—':Math.round(freq).toLocaleString('uk-UA');$('liveInfo').textContent=info;$('level').style.width=`${Math.max(0,Math.min(100,(rms+70)/70*100))}%`;}
-function draw(data=null){
- const dpr=window.devicePixelRatio||1,w=canvas.clientWidth,h=canvas.clientHeight;
- if(!w||!h)return;
- if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr);}
- ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
- ctx.strokeStyle='#354254';ctx.lineWidth=1;
- for(let i=0;i<=5;i++){const x=i*w/5;ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
- if(data&&audio){const step=audio.sampleRate/FFT_SIZE;ctx.fillStyle='#65e3ad';for(let x=0;x<Math.ceil(w);x++){let lo=Math.floor(x/w*5000/step),hi=Math.max(lo+1,Math.ceil((x+1)/w*5000/step)),v=-110;for(let k=lo;k<Math.min(hi,data.length);k++)v=Math.max(v,data[k]);const bh=Math.max(0,Math.min(h,(v+100)/80*h));ctx.fillRect(x,h-bh,1,bh);}}
+const $=id=>document.getElementById(id), records=[];
+let ac=null,stream=null,source=null,node=null,mute=null,active=false,starting=false,session=0,ring=null,ringPos=0,ringCount=0,capture=null,method='',settings={},lock=null,lastUI=0,sequence=0;
+const db=x=>20*Math.log10(Math.max(1e-9,x)), round=(v,n=2)=>Number.isFinite(v)?Number(v.toFixed(n)):null;
+function percentile(xs,p){if(!xs.length)return null;const a=[...xs].sort((x,y)=>x-y),i=(a.length-1)*p,j=Math.floor(i);return a[j]+(a[Math.min(j+1,a.length-1)]-a[j])*(i-j);}
+function setStatus(s){$('status').textContent=s;}
+function buttons(){ $('mic').disabled=starting; $('mic').textContent=active?'Вимкнути мікрофон':'Увімкнути мікрофон';$('record').disabled=!active||!!capture; $('record').classList.toggle('recording',!!capture);$('record').textContent=capture?'Запис…':'Записати замір';$('export').disabled=$('share').disabled=$('clear').disabled=!records.length; $('count').textContent=records.length; }
+function fft(re,im){const n=re.length;for(let i=1,j=0;i<n;i++){let b=n>>1;for(;j&b;b>>=1)j^=b;j^=b;if(i<j){[re[i],re[j]]=[re[j],re[i]];[im[i],im[j]]=[im[j],im[i]];}}for(let len=2;len<=n;len*=2){const angle=-2*Math.PI/len,wr0=Math.cos(angle),wi0=Math.sin(angle);for(let i=0;i<n;i+=len){let wr=1,wi=0;for(let j=0;j<len/2;j++){const a=i+j,b=a+len/2,r=re[b]*wr-im[b]*wi,q=re[b]*wi+im[b]*wr;re[b]=re[a]-r;im[b]=im[a]-q;re[a]+=r;im[a]+=q;const w=wr*wr0-wi*wi0;wi=wr*wi0+wi*wr0;wr=w;}}}}
+function analyze(samples,sr,pre){
+ const n=2048,hop=Math.max(1,Math.round(sr*.01)),win=Float64Array.from({length:n},(_,i)=>.5-.5*Math.cos(2*Math.PI*i/(n-1))),re=new Float64Array(n),im=new Float64Array(n),power=new Float64Array(n/2),frames=[],step=sr/n,lo=Math.max(2,Math.ceil(70/step)),hi=Math.min(n/2-2,Math.floor(12000/step));
+ for(let s=0;s+n<=samples.length;s+=hop){let sum=0,peak=0,clipped=0;for(let i=0;i<n;i++){const x=samples[s+i];sum+=x*x;peak=Math.max(peak,Math.abs(x));if(Math.abs(x)>=.999)clipped++;re[i]=x*win[i];im[i]=0;}fft(re,im);let total=0,k=lo;for(let i=1;i<power.length;i++){power[i]=re[i]**2+im[i]**2;total+=power[i];if(i>=lo&&i<=hi&&power[i]>power[k])k=i;}let other=0,band=0;for(let i=1;i<power.length;i++){if(Math.abs(i-k)<=2)band+=power[i];else if(i>=lo&&i<=hi)other=Math.max(other,power[i]);}const a=Math.log(Math.max(1e-30,power[k-1])),b=Math.log(Math.max(1e-30,power[k])),c=Math.log(Math.max(1e-30,power[k+1])),den=a-2*b+c,off=den<0?Math.max(-.5,Math.min(.5,.5*(a-c)/den)):0;
+ frames.push({t_ms:round((s+n/2-pre)*1000/sr,1),rms_dbfs:round(db(Math.sqrt(sum/n))),peak_dbfs:round(db(peak)),dominant_hz:total>1e-15?round((k+off)*step,1):null,peak_separation_db:total>1e-15?round(10*Math.log10(Math.max(1e-30,power[k])/Math.max(1e-30,other))):null,dominant_band_power_ratio:total>1e-15?round(band/total,4):null,clipped_samples:clipped});}
+ const rms=frames.map(f=>f.rms_dbfs),noise=percentile(rms,.2),max=rms.length?Math.max(...rms):null,threshold=max===null?null:Math.max(noise+8,max-18),loud=frames.filter(f=>threshold!==null&&f.rms_dbfs>=threshold),tones=loud.filter(f=>f.dominant_hz!==null),hz=tones.map(f=>f.dominant_hz),med=percentile(hz,.5);let span=0,run=0,prev=null;for(const f of loud){if(prev!==null&&f.t_ms-prev<=hop*1000/sr*1.6)run+=hop*1000/sr;else run=hop*1000/sr;span=Math.max(span,run);prev=f.t_ms;}
+ return {fft_size:n,hop_samples:hop,frame_duration_ms:round(n*1000/sr,3),hop_ms:round(hop*1000/sr,3),frames,summary:{background_p20_dbfs:round(noise),max_frame_rms_dbfs:round(max),estimated_loudest_contiguous_ms:round(span,1),loud_frame_threshold_dbfs:round(threshold),dominant_median_hz:round(med,1),dominant_p10_hz:round(percentile(hz,.1),1),dominant_p90_hz:round(percentile(hz,.9),1),median_peak_separation_db:round(percentile(tones.map(f=>f.peak_separation_db).filter(Number.isFinite),.5)),median_dominant_band_power_ratio:round(percentile(tones.map(f=>f.dominant_band_power_ratio).filter(Number.isFinite),.5),4),clip_detected:samples.some(x=>Math.abs(x)>=.999)}};
 }
-function median(a){const b=[...a].sort((x,y)=>x-y),m=Math.floor(b.length/2);return b.length%2?b[m]:(b[m-1]+b[m])/2;}
-function measure(){
- analyser.getFloatFrequencyData(spectrum);analyser.getFloatTimeDomainData(wave);
- let energy=0;for(const x of wave)energy+=x*x;
- const rms=20*Math.log10(Math.max(1e-10,Math.sqrt(energy/wave.length)));
- const step=audio.sampleRate/FFT_SIZE,low=Math.max(2,Math.ceil(80/step)),high=Math.min(spectrum.length-2,Math.floor(12000/step));
- let peak=low;for(let k=low+1;k<=high;k++)if(spectrum[k]>spectrum[peak])peak=k;
- const top=spectrum[peak];let other=-Infinity;
- for(let k=low;k<=high;k++)if(Math.abs(k-peak)>5&&spectrum[k]>other)other=spectrum[k];
- // A quadratic interpolation of the log-magnitude peak reduces FFT bin quantization.
- const a=spectrum[peak-1],b=top,c=spectrum[peak+1],den=a-2*b+c;
- const offset=Number.isFinite(den)&&den<0?Math.max(-.5,Math.min(.5,.5*(a-c)/den)):0;
- const hz=(peak+offset)*step;
- const valid=Number.isFinite(hz)&&rms>-70&&top>-85&&top-other>=8;
- if(!valid){stable=[];setLive(null,rms>-70?'Немає достатньо виразного тону':'Очікування звуку',rms);draw(spectrum);return;}
- setLive(hz,`Рівень: ${Math.round(rms)} dBFS · виразний тон`,rms);
- const tolerance=Math.max(8,hz*.004);
- if(stable.length&&Math.abs(hz-median(stable))>tolerance)stable=[];
- stable.push(hz);if(stable.length>7)stable.shift();
- if(stable.length>=4){
-   const measured=median(stable);
-   lastSaved=measured;
-   $('saved').textContent=Math.round(measured).toLocaleString('uk-UA');
-   $('savedInfo').textContent=`Зафіксовано о ${new Date().toLocaleTimeString('uk-UA')} · розкид ${Math.round(Math.max(...stable)-Math.min(...stable))} Гц`;
- }
- draw(spectrum);
-}
-function loop(t){if(!active)return;if(t-lastUpdate>=UPDATE_MS){lastUpdate=t;measure();}raf=requestAnimationFrame(loop);}
-async function stop(message='Мікрофон вимкнено'){
- generation++;active=false;starting=false;cancelAnimationFrame(raf);
- const oldAudio=audio,oldStream=stream,oldSource=source;
- audio=null;stream=null;source=null;analyser=null;spectrum=null;wave=null;stable=[];
- if(oldSource)try{oldSource.disconnect();}catch{}
- if(oldStream)oldStream.getTracks().forEach(t=>t.stop());
- if(oldAudio&&oldAudio.state!=='closed')oldAudio.close().catch(()=>{});
- toggle.disabled=false;toggle.textContent='Увімкнути мікрофон';toggle.classList.remove('active');status.textContent=message;setLive(null,'Очікування звуку');draw();
-}
-async function start(){
- if(starting||active)return;
- if(!window.isSecureContext||!navigator.mediaDevices?.getUserMedia){status.textContent='Потрібна HTTPS-сторінка з підтримкою доступу до мікрофона (наприклад GitHub Pages).';return;}
- const AudioContextClass=window.AudioContext||window.webkitAudioContext;
- if(!AudioContextClass){status.textContent='Браузер не підтримує Web Audio API.';return;}
- const id=++generation;starting=true;toggle.disabled=true;status.textContent='Запит доступу до мікрофона…';
- let localAudio,localStream;
- try{
-   localAudio=new AudioContextClass();audio=localAudio;
-   const resumed=localAudio.resume();resumed.catch(()=>{});
-   localStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});
-   if(id!==generation){localStream.getTracks().forEach(t=>t.stop());if(localAudio.state!=='closed')localAudio.close().catch(()=>{});return;}
-   stream=localStream;await resumed;if(localAudio.state!=='running')await localAudio.resume();
-   if(id!==generation)return;
-   analyser=audio.createAnalyser();analyser.fftSize=FFT_SIZE;analyser.smoothingTimeConstant=0;
-   source=audio.createMediaStreamSource(stream);source.connect(analyser); // no connection to speakers
-   spectrum=new Float32Array(analyser.frequencyBinCount);wave=new Float32Array(analyser.fftSize);
-   stream.getTracks().forEach(track=>track.addEventListener('ended',()=>{if(id===generation)stop('Доступ до мікрофона припинено. Увімкни його повторно.');}));
-   audio.addEventListener('statechange',()=>{if(id===generation&&active&&audio?.state!=='running')stop('Аудіо перервано. Увімкни мікрофон повторно.');});
-   active=true;starting=false;toggle.disabled=false;toggle.textContent='Вимкнути мікрофон';toggle.classList.add('active');
-   status.textContent=`Мікрофон активний · ${audio.sampleRate/1000} кГц · FFT ${FFT_SIZE}`;
-   lastUpdate=0;raf=requestAnimationFrame(loop);
- }catch(e){if(id!==generation){if(localStream)localStream.getTracks().forEach(t=>t.stop());return;}const msg=e.name==='NotAllowedError'?'Доступ до мікрофона заборонено. Перевір дозволи Safari.':e.name==='NotFoundError'?'Мікрофон не знайдено.':`Не вдалося запустити мікрофон: ${e.message||e.name}`;stop(msg);}
-}
-toggle.addEventListener('click',()=>active?stop():start());
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&(active||starting))stop('Сторінку було згорнуто. Увімкни мікрофон повторно.');});
-window.addEventListener('pagehide',()=>stop());window.addEventListener('resize',()=>draw(active?spectrum:null));draw();
+function ingest(data){if(!active||!ring)return;let e=0;for(let i=0;i<data.length;i++){const x=data[i];e+=x*x;ring[ringPos]=x;ringPos=(ringPos+1)%ring.length;ringCount=Math.min(ringCount+1,ring.length);}const now=performance.now();if(now-lastUI>90){lastUI=now;const l=db(Math.sqrt(e/data.length));$('live').textContent=`${Math.round(l)} dBFS`;$('level').style.width=`${Math.max(0,Math.min(100,(l+75)/75*100))}%`;}
+ if(capture){const c=capture,len=Math.min(data.length,c.samples.length-c.pos);c.samples.set(data.subarray(0,len),c.pos);c.pos+=len;$('progress').style.width=`${100*(c.pos-c.pre)/(c.samples.length-c.pre)}%`;if(c.pos>=c.samples.length)finish(false);}}
+function startCapture(){if(!active||capture)return;const pre=ringCount,sr=ac.sampleRate,n=Math.round(Number($('duration').value)*sr),samples=new Float32Array(pre+n);for(let i=0;i<pre;i++)samples[i]=ring[(ringPos-pre+i+ring.length)%ring.length];capture={id:++sequence,created_at:new Date().toISOString(),kind:$('kind').value,note:$('note').value,sample_rate:sr,pre,requested_post_samples:n,samples,pos:pre,method,settings:{...settings}}; $('progress').style.width='0%';buttons();setStatus('Запис активний — відтвори звук.');}
+function finish(interrupted){if(!capture)return;const c=capture;capture=null;const samples=c.samples.slice(0,c.pos);const analysis=analyze(samples,c.sample_rate,c.pre);records.push({...c,samples,analysis,interrupted});$('progress').style.width='0%';$('note').value='';buttons();render();setStatus(interrupted?'Запис перервано; доступні дані збережено.':'Замір збережено. Можна записувати наступний.');}
+function fmt(x,u=''){return x===null||x===undefined?'—':`${x}${u}`;}
+function render(){const root=$('records');root.replaceChildren();if(!records.length){const p=document.createElement('p');p.className='small';p.textContent='Поки немає записів.';root.append(p);return;}for(const r of records){const el=document.createElement('div');el.className='entry';const head=document.createElement('div');head.className='entryhead';const title=document.createElement('strong');title.textContent=`#${r.id} · ${{signal:'Сигнал',background:'Фон',other:'Інший звук'}[r.kind]}${r.interrupted?' · перервано':''}`;const del=document.createElement('button');del.textContent='Видалити';del.onclick=()=>{const i=records.indexOf(r);if(i>=0)records.splice(i,1);render();buttons();};head.append(title,del);el.append(head);if(r.note){const p=document.createElement('p');p.className='small';p.textContent=r.note;el.append(p);}const a=r.analysis.summary,metrics=document.createElement('div');metrics.className='metrics';for(const [k,v] of [['Домінантна частота*',fmt(a.dominant_median_hz,' Гц')],['Макс. RMS',fmt(a.max_frame_rms_dbfs,' dBFS')],['Гучна ділянка*',fmt(a.estimated_loudest_contiguous_ms,' мс')],['Виразність піка*',fmt(a.median_peak_separation_db,' дБ')]]){const box=document.createElement('div'),label=document.createElement('span');label.textContent=k;box.append(label,document.createTextNode(v));metrics.append(box);}el.append(metrics);const canvas=document.createElement('canvas');el.append(canvas);const axes=document.createElement('div');axes.className='axes';axes.innerHTML=`<span>−${(r.pre/r.sample_rate).toFixed(2)} с</span><span>${((r.samples.length-r.pre)/r.sample_rate).toFixed(2)} с</span>`;el.append(axes);const p=document.createElement('p');p.className='small';p.textContent='* Оцінки за гучними кадрами, не критерії запису.';el.append(p);if(a.clip_detected){const p=document.createElement('p');p.className='small warn';p.textContent='Можливе перевантаження мікрофона (clipping).';el.append(p);}root.append(el);drawWave(canvas,r);}}
+function drawWave(canvas,r){const w=Math.max(100,canvas.clientWidth),h=65,dpr=window.devicePixelRatio||1;canvas.width=w*dpr;canvas.height=h*dpr;const ctx=canvas.getContext('2d');ctx.scale(dpr,dpr);ctx.fillStyle='#10141c';ctx.fillRect(0,0,w,h);ctx.strokeStyle='#65e3ad';ctx.beginPath();const s=r.samples;for(let x=0;x<w;x++){let min=0,max=0;for(let i=Math.floor(x*s.length/w);i<Math.floor((x+1)*s.length/w);i++){min=Math.min(min,s[i]);max=Math.max(max,s[i]);}ctx.moveTo(x,h/2-max*h/2);ctx.lineTo(x,h/2-min*h/2);}ctx.stroke();const x=r.pre/Math.max(1,s.length)*w;ctx.strokeStyle='#e6be78';ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,h);ctx.stroke();}
+async function startMic(){if(active||starting)return;if(!isSecureContext||!navigator.mediaDevices?.getUserMedia){setStatus('Потрібен HTTPS і підтримка мікрофона.');return;}const token=++session;starting=true;buttons();setStatus('Запит доступу до мікрофона…');let localAc,localStream;try{const AC=window.AudioContext||window.webkitAudioContext;localAc=new AC();ac=localAc;const resumed=ac.resume();resumed.catch(()=>{});localStream=await navigator.mediaDevices.getUserMedia({audio:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false},video:false});if(token!==session){localStream.getTracks().forEach(t=>t.stop());return;}stream=localStream;await resumed;if(ac.state!=='running')await ac.resume();if(token!==session)return;settings=stream.getAudioTracks()[0].getSettings();source=ac.createMediaStreamSource(stream);mute=ac.createGain();mute.gain.value=0;mute.connect(ac.destination);
+ try{if(!ac.audioWorklet||!window.AudioWorkletNode)throw Error('AudioWorklet unavailable');const code=`class Capture extends AudioWorkletProcessor{constructor(){super();this.buffer=new Float32Array(1024);this.pos=0;}process(inputs){const x=inputs[0]?.[0];if(x){for(let i=0;i<x.length;i++){this.buffer[this.pos++]=x[i];if(this.pos===this.buffer.length){this.port.postMessage(this.buffer,[this.buffer.buffer]);this.buffer=new Float32Array(1024);this.pos=0;}}}return true;}}registerProcessor('capture',Capture);`;const url=URL.createObjectURL(new Blob([code],{type:'text/javascript'}));try{await ac.audioWorklet.addModule(url);}finally{URL.revokeObjectURL(url);}if(token!==session)return;node=new AudioWorkletNode(ac,'capture',{numberOfInputs:1,numberOfOutputs:1,outputChannelCount:[1]});node.port.onmessage=e=>{if(token===session)ingest(e.data);};method='AudioWorklet';}catch(e){if(token!==session)return;node=ac.createScriptProcessor(1024,1,1);node.onaudioprocess=e=>{if(token===session)ingest(e.inputBuffer.getChannelData(0));};method='ScriptProcessor fallback';}
+ ring=new Float32Array(Math.round(ac.sampleRate*.5));ringPos=ringCount=0;source.connect(node);node.connect(mute);active=true;starting=false;buttons();$('method').textContent=`${ac.sampleRate} Гц · ${method}`;setStatus('Мікрофон активний.');stream.getTracks().forEach(t=>t.addEventListener('ended',()=>{if(token===session)stopMic('Доступ до мікрофона припинено.');}));ac.addEventListener('statechange',()=>{if(token===session&&active&&ac?.state!=='running')stopMic('Аудіо перервано.');});try{const requested=await navigator.wakeLock?.request('screen');if(token===session)lock=requested;else requested?.release().catch(()=>{});}catch{}
+ }catch(e){if(token===session)stopMic(`Не вдалося запустити мікрофон: ${e.message||e.name}`);else{localStream?.getTracks().forEach(t=>t.stop());localAc?.close().catch(()=>{});}}}
+function stopMic(msg='Мікрофон вимкнено.'){session++;active=false;starting=false;if(capture)finish(true);try{node?.disconnect();source?.disconnect();mute?.disconnect();}catch{}stream?.getTracks().forEach(t=>t.stop());ac?.close().catch(()=>{});lock?.release().catch(()=>{});lock=null;ac=stream=source=node=mute=ring=null;ringCount=0;$('live').textContent='— dBFS';$('level').style.width='0%';$('method').textContent='';buttons();setStatus(msg);}
+function pcm64(samples){const buf=new Uint8Array(samples.length*2),view=new DataView(buf.buffer);for(let i=0;i<samples.length;i++){const x=Math.max(-1,Math.min(1,samples[i]));view.setInt16(2*i,Math.round(x<0?x*32768:x*32767),true);}let str='';for(let i=0;i<buf.length;i+=16384)str+=String.fromCharCode(...buf.subarray(i,i+16384));return btoa(str);}
+function exportObject(){const raw=$('raw').checked;return {format:'frequency-meter-diagnostics',version:'3.0',exported_at:new Date().toISOString(),user_agent:navigator.userAgent,requested_audio_constraints:{channelCount:1,echoCancellation:false,noiseSuppression:false,autoGainControl:false},raw_audio_included:raw,records:records.map(r=>({id:r.id,created_at:r.created_at,kind:r.kind,note:r.note,sample_rate_hz:r.sample_rate,channels:1,capture_method:r.method,track_settings:r.settings,pre_roll_samples:r.pre,requested_post_samples:r.requested_post_samples,captured_samples:r.samples.length,interrupted:r.interrupted,analysis:r.analysis,...(raw?{audio:{encoding:'pcm_s16le_base64',data:pcm64(r.samples)}}:{})}))};}
+function exportFile(){const name=`frequency-diagnostics-${new Date().toISOString().replace(/[:.]/g,'-')}.json`;return new File([JSON.stringify(exportObject())],name,{type:'application/json'});}
+function download(f){const url=URL.createObjectURL(f),a=document.createElement('a');a.href=url;a.download=f.name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);}
+$('mic').onclick=()=>active?stopMic():startMic();$('record').onclick=startCapture;$('export').onclick=()=>{if(records.length)download(exportFile());};$('share').onclick=async()=>{if(!records.length)return;const f=exportFile();try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:'Frequency Meter diagnostics'});}else download(f);}catch(e){if(e.name!=='AbortError')setStatus('Не вдалося поділитися. Скористайся експортом JSON.');}};$('clear').onclick=()=>{if(records.length&&confirm('Видалити всі заміри?')){records.length=0;render();buttons();}};document.addEventListener('visibilitychange',()=>{if(document.hidden&&(active||starting))stopMic('Сторінку згорнуто. Увімкни мікрофон повторно.');});window.addEventListener('pagehide',()=>{if(active||starting)stopMic();});window.addEventListener('resize',render);buttons();
 </script></body></html>
